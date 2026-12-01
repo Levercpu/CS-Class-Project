@@ -79,7 +79,7 @@ public class ChessBoard {
         return false;
     }
 
-    public boolean attemptMove(Square from, Square to) {
+    public static boolean attemptMove(Square from, Square to) {
         if (from == null || to == null || from.getPiece() == null) {
             return false;
         }
