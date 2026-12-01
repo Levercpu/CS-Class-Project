@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 
 public class ChessBoard {
 
@@ -18,6 +19,19 @@ public class ChessBoard {
     public static Square getSquare(int i1, int i2) {
         return chessBoard[i1][i2];
     }
+    public static boolean isAttacked(Square square, boolean whitePlayer) {
+        for (Square[] row : chessBoard) {
+            for (Square sq : row) {
+                if (sq.getOccupied()) {
+                    Piece p = sq.getPiece();
+                    if (p.isWhite != whitePlayer && p.getValidCaptures().contains(square)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
     public static boolean isCheck(boolean whitePlayer) {
         Square kingSquare = null; // yeah so the chess board doesn't know where the king is so it has to search for it every time
 
@@ -33,20 +47,33 @@ public class ChessBoard {
         if (kingSquare == null) {
             return false;
         }
+        return isAttacked(kingSquare, whitePlayer);
+    }
+    public static boolean isCheckmate(boolean whitePlayer) {
+        Square kingSquare = null; // yeah so the chess board doesn't know where the king is so it has to search for it every time
+
         for (Square[] row : chessBoard) {
             for (Square sq : row) {
                 if (sq.getOccupied()) {
-                    Piece p = sq.getPiece();
-                    if (p.isWhite != whitePlayer && p.getValidCaptures().contains(kingSquare)) {
-                        return true;
+                    if (sq.getPiece() instanceof King && (whitePlayer ? sq.getPiece().isWhite : !sq.getPiece().isWhite)) {
+                        kingSquare = sq;
                     }
                 }
             }
         }
+        if (kingSquare == null) {
+            return false;
+        }
+        ArrayList<Square> remainingMoves = kingSquare.getPiece().getValidMoves();
+        for (int i = remainingMoves.size() - 1; i >= 0; i--) {
+            if (isAttacked(remainingMoves.get(i), whitePlayer)) {
+                remainingMoves.remove(i);
+            }
+        }
+        if (remainingMoves.isEmpty() && isCheck(whitePlayer)) {
+            return true;
+        }
         return false;
-    }
-    public static boolean isCheckmate(boolean whitePlayer) {
-
     }
 
     public boolean attemptMove(Square from, Square to) {
