@@ -1,4 +1,7 @@
 import java.util.ArrayList;
+import javax.swing.*;
+
+import java.awt.*;
 
 public class ChessBoard {
 
@@ -80,12 +83,37 @@ public class ChessBoard {
         if (from == null || to == null || from.getPiece() == null) {
             return false;
         }
+        System.out.println("check 1");
         Piece piece = from.getPiece();
-        if (to.getOccupied() || to.getPiece().isWhite == piece.isWhite) {
+        if (to.getOccupied() || (to.getOccupied() ? to.getPiece().isWhite == piece.isWhite : false)) {
             return false;
         }
+        System.out.println("check 2");
+        System.out.println("Rook pos: " + piece.currentlyOn.x + "," + piece.currentlyOn.y);
+        System.out.println("Valid moves: " + piece.getValidMoves());
+        for (Square sq : piece.getValidMoves()) {
+            System.out.println("Move: " + sq.y + ", " + sq.x);
+        }
+        System.out.println("Target 'to': " + to.y + ", " + to.x);
         if (piece.getValidMoves().contains(to) || piece.getValidCaptures().contains(to)) {
+            System.out.println("check 3");
+            ChessGame.getGUI().getButton(piece.currentlyOn.x, piece.currentlyOn.y).setIcon(null);
             piece.moveTo(to);
+            ImageIcon icon = new ImageIcon("src/images/pieces/missingno.png");
+            String color = piece.isWhite ? "white" : "black";
+            String type = switch (piece.getType()) {
+                case "Q" -> "queen";
+                case "B" -> "bishop";
+                case "K" -> "king";
+                case "N" -> "knight";
+                case "R" -> "rook";
+                case "P" -> "pawn";
+                default -> "missingno";
+            };
+            icon = new ImageIcon("src/images/pieces/" + color + type + ".png");
+            ChessGame.getGUI().getButton(piece.currentlyOn.x, piece.currentlyOn.y).setIcon(new ImageIcon(icon.getImage().getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
+
+
             return true;
             // TODO: change the above so that it accounts for pawn movement rules
         }
