@@ -5,6 +5,7 @@ import java.awt.*;
 public class ChessGUI extends JFrame {
 
     private JButton[][] buttons = new JButton[8][8];
+    private static Square clickedSquare = null;
 
     public ChessGUI(ChessBoard board) {
 
@@ -14,8 +15,9 @@ public class ChessGUI extends JFrame {
 
         JPanel chessPanel = new JPanel(new GridLayout(8, 8));
 
-        for (int row = 0; row < 8; row++) {
-            for (int col = 0; col < 8; col++) {
+        for (int row=0; row < 8; row++) {
+            for (
+                int col = 0; col < 8; col++) {
 
                 JButton square = new JButton();
 
@@ -43,6 +45,16 @@ public class ChessGUI extends JFrame {
                     square.setIcon(new ImageIcon(icon.getImage()
                             .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
                 }
+                int finalRow = row;
+                int finalCol = col;
+                square.addActionListener(e -> {if (clickedSquare==null) {
+                    clickedSquare = ChessBoard.getSquare(finalRow, finalCol);
+                } else {
+                    if (!ChessBoard.attemptMove(clickedSquare,ChessBoard.getSquare(finalRow,finalCol)) ) {
+                        clickedSquare = null;
+                    };
+                }
+                });
                 buttons[row][col] = square;
                 chessPanel.add(square);
             }
