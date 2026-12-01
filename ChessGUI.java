@@ -48,9 +48,9 @@ public class ChessGUI extends JFrame {
                 square.addActionListener(e -> {if (clickedSquare==null) {
                     clickedSquare = ChessBoard.getSquare(finalRow, finalCol);
                 } else {
-                    if (!ChessBoard.attemptMove(clickedSquare,ChessBoard.getSquare(finalRow,finalCol)) ) {
-                        clickedSquare = null;
-                    };
+                    ChessBoard.attemptMove(clickedSquare,ChessBoard.getSquare(finalRow,finalCol));
+                    clickedSquare = null;
+
                 }
                 });
                 buttons[row][col] = square;

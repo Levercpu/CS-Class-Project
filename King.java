@@ -3,6 +3,7 @@ import java.util.ArrayList;
 public class King extends Piece {
     public King(Square startingSquare, boolean isWhite) {
         super(startingSquare, isWhite);
+        type = "K";
     }
 
     public ArrayList<Square> getValidMoves() {
