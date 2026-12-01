@@ -18,7 +18,7 @@ public class Queen extends Piece {
         ArrayList<Square> captures = getHorizontalCaptures();
         
         captures.addAll(getVerticalCaptures());
-        captures.addAll(getVerticalCaptures());
+        captures.addAll(getVerticalCaptures()); // ....twice? why?
         return captures;
     }
 
