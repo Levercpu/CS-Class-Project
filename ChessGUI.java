@@ -52,5 +52,8 @@ public class ChessGUI extends JFrame {
 
         setVisible(true);
     }
+    public JButton getButton(int x, int y) {
+        return buttons[x][y];
+    }
 
 }

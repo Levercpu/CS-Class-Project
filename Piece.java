@@ -36,7 +36,7 @@ abstract public class Piece {
 
     public ArrayList<Square> getHorizontalLine() {
         ArrayList<Square> squares = new ArrayList<Square>();
-        for (int i = 0; i < currentlyOn.x; i++) {
+        for (int i = currentlyOn.x - 1; i >= 0; i--) {
             if (ChessBoard.getSquareOccupied(i, currentlyOn.y))
                 break;
             squares.add(ChessBoard.getSquare(i, currentlyOn.y));
@@ -59,14 +59,18 @@ abstract public class Piece {
 
     public ArrayList<Square> getVerticalLine() {
         ArrayList<Square> squares = new ArrayList<Square>();
-        for (int i = 0; i < currentlyOn.y; i++) {
-            if (ChessBoard.getSquareOccupied(currentlyOn.x, i))
+        for (int i = currentlyOn.y - 1; i >= 0; i--) {
+            if (ChessBoard.getSquareOccupied(currentlyOn.x, i)) {
+                //System.out.println(ChessBoard.getSquare(i, currentlyOn.x).getPiece());
                 break;
+            }
             squares.add(ChessBoard.getSquare(currentlyOn.x, i));
         }
         for (int i = currentlyOn.y + 1; i < 8; i++) {
-            if (ChessBoard.getSquareOccupied(currentlyOn.x, i))
+            if (ChessBoard.getSquareOccupied(currentlyOn.x, i)) {
+                //System.out.println(ChessBoard.getSquare(i, currentlyOn.x).getPiece());
                 break;
+            }
             squares.add(ChessBoard.getSquare(currentlyOn.x, i));
         }
         return squares;

@@ -1,6 +1,7 @@
 import javax.swing.*;
 
 public class ChessGame {
+    private static ChessGUI cGUI;
 
     public static void main(String[] args) {
 
@@ -13,7 +14,12 @@ public class ChessGame {
             ChessGUI gui = new ChessGUI(board);
             gui.setResizable(false);
             gui.setVisible(true);
+            cGUI = gui;
+            board.attemptMove(ChessBoard.getSquare(7, 0), ChessBoard.getSquare(5, 0));
 
         });
+    }
+    public static ChessGUI getGUI() {
+        return cGUI;
     }
 }
