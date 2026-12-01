@@ -6,6 +6,19 @@ public class King extends Piece {
     }
 
     public ArrayList<Square> getValidMoves() {
-        return null; // TODO: fix later
+        ArrayList<Square> kingMoves = new ArrayList<Square>();
+        for (int x = -1; x <= 1; x++) {
+            for (int y = -1; y <= 1; y++) {
+                kingMoves.add(ChessBoard.getSquare(currentlyOn.x + x, currentlyOn.y + y));
+            }
+        }
+        return kingMoves;
+    }
+
+    @Override
+    public ArrayList<Square> getValidCaptures() {
+        ArrayList<Square> captures = getValidMoves();
+        getValidMoves().remove(currentlyOn);
+        return captures;
     }
 }
