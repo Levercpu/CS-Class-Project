@@ -18,6 +18,36 @@ public class ChessBoard {
     public static Square getSquare(int i1, int i2) {
         return chessBoard[i1][i2];
     }
+    public static boolean isCheck(boolean whitePlayer) {
+        Square kingSquare = null; // yeah so the chess board doesn't know where the king is so it has to search for it every time
+
+        for (Square[] row : chessBoard) {
+            for (Square sq : row) {
+                if (sq.getOccupied()) {
+                    if (sq.getPiece() instanceof King && (whitePlayer ? sq.getPiece().isWhite : !sq.getPiece().isWhite)) {
+                        kingSquare = sq;
+                    }
+                }
+            }
+        }
+        if (kingSquare == null) {
+            return false;
+        }
+        for (Square[] row : chessBoard) {
+            for (Square sq : row) {
+                if (sq.getOccupied()) {
+                    Piece p = sq.getPiece();
+                    if (p.isWhite != whitePlayer && p.getValidCaptures().contains(kingSquare)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+    public static boolean isCheckmate(boolean whitePlayer) {
+
+    }
 
     public boolean attemptMove(Square from, Square to) {
         if (from == null || to == null || from.getPiece() == null) {
@@ -30,6 +60,7 @@ public class ChessBoard {
         if (piece.getValidMoves().contains(to) || piece.getValidCaptures().contains(to)) {
             piece.moveTo(to);
             return true;
+            // TODO: change the above so that it accounts for pawn movement rules
         }
         return false;
 
