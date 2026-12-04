@@ -131,13 +131,13 @@ public class ChessBoard {
          chessBoard[0][6].setPiece(new Knight(getSquare(0, 6), false));
         chessBoard[0][7].setPiece(new Rook(getSquare(0, 7), false));
 
-         for (int col = 0; col < 8; col++) {
-         chessBoard[1][col].setPiece(new Pawn(getSquare(1, col), false));
-         }
-
-         for (int col = 0; col < 8; col++) {
-         chessBoard[6][col].setPiece(new Pawn(getSquare(6, col), true));
-         }
+//         for (int col = 0; col < 8; col++) {
+//         chessBoard[1][col].setPiece(new Pawn(getSquare(1, col), false));
+//         }
+//
+//         for (int col = 0; col < 8; col++) {
+//         chessBoard[6][col].setPiece(new Pawn(getSquare(6, col), true));
+//         }
 
         // White back row
         chessBoard[7][0].setPiece(new Rook(getSquare(7, 0), true));

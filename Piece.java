@@ -8,10 +8,10 @@ abstract public class Piece {
 
     public abstract ArrayList<Square> getValidMoves();
 
-    public ArrayList<Square> getValidCaptures() {
-        return new ArrayList<Square>(); // TODO: just use the movement methods but only the exact squares that would
-                                        // break the loop~
-    }
+    public abstract ArrayList<Square> getValidCaptures();
+//        return new ArrayList<Square>(); // TODO: just use the movement methods but only the exact squares that would
+//                                        // break the loop~
+//    }
 
     public Piece(Square startingSquare, boolean isWhite) {
         currentlyOn = startingSquare;

@@ -8,10 +8,10 @@ public class Knight extends  Piece{
 
     @Override
     public ArrayList<Square> getValidMoves() {
-        return null; // TODO: fix
+        return new ArrayList<>(); // TODO: fix
     }
     @Override
     public ArrayList<Square> getValidCaptures() {
-        return null; // TODO: fix
+        return new ArrayList<>(); // TODO: fix
     }
 }
