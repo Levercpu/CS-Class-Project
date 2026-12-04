@@ -9,8 +9,8 @@ public class Pawn extends Piece{
     @Override
     public ArrayList<Square> getValidMoves() {
         ArrayList<Square> validPawnMoves = new ArrayList<>();
-        if (!ChessBoard.getSquareOccupied(currentlyOn.x + (isWhite ? 1 : -1), currentlyOn.y )) {
-            validPawnMoves.add(ChessBoard.getSquare(currentlyOn.x + (isWhite ? 1 : -1), currentlyOn.y));
+        if (!ChessBoard.getSquareOccupied(currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col)) {
+            validPawnMoves.add(ChessBoard.getSquare(currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col));
         }
         return validPawnMoves;
 

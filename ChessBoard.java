@@ -8,19 +8,19 @@ public class ChessBoard {
     private static Square[][] chessBoard = new Square[8][8];
     private static boolean whiteTurnToMove = true;
     static {
-        for (int i = 0; i < 8; i++) {
-            for (int j = 0; j < 8; j++) {
-                chessBoard[i][j] = new Square(i, j);
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                chessBoard[row][col] = new Square(row, col);
             }
         }
     }
 
-    public static boolean getSquareOccupied(int i1, int i2) {
-        return chessBoard[i1][i2].getOccupied();
+    public static boolean getSquareOccupied(int row, int col) {
+        return chessBoard[row][col].getOccupied();
     }
 
-    public static Square getSquare(int i1, int i2) {
-        return chessBoard[i1][i2];
+    public static Square getSquare(int row, int col) {
+        return chessBoard[row][col];
     }
     public static boolean isAttacked(Square square, boolean whitePlayer) {
         for (Square[] row : chessBoard) {
@@ -89,15 +89,15 @@ public class ChessBoard {
             return false;
         }
         System.out.println("check 2");
-        System.out.println("Rook pos: " + piece.currentlyOn.x + "," + piece.currentlyOn.y);
+        System.out.println("Rook pos: " + piece.currentlyOn.row + "," + piece.currentlyOn.col);
         System.out.println("Valid moves: " + piece.getValidMoves());
         for (Square sq : piece.getValidMoves()) {
-            System.out.println("Move: " + sq.y + ", " + sq.x);
+            System.out.println("Move: " + sq.col + ", " + sq.row);
         }
-        System.out.println("Target 'to': " + to.y + ", " + to.x);
+        System.out.println("Target 'to': " + to.col + ", " + to.row);
         if (piece.getValidMoves().contains(to) || piece.getValidCaptures().contains(to)) {
             System.out.println("check 3");
-            ChessGame.getGUI().getButton(piece.currentlyOn.x, piece.currentlyOn.y).setIcon(null);
+            ChessGame.getGUI().getButton(piece.currentlyOn.row, piece.currentlyOn.col).setIcon(null);
             piece.moveTo(to);
             ImageIcon icon = new ImageIcon("src/images/pieces/missingno.png");
             String color = piece.isWhite ? "white" : "black";
@@ -111,7 +111,7 @@ public class ChessBoard {
                 default -> "missingno";
             };
             icon = new ImageIcon("src/images/pieces/" + color + type + ".png");
-            ChessGame.getGUI().getButton(piece.currentlyOn.x, piece.currentlyOn.y).setIcon(new ImageIcon(icon.getImage().getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
+            ChessGame.getGUI().getButton(piece.currentlyOn.row, piece.currentlyOn.col).setIcon(new ImageIcon(icon.getImage().getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
 
             whiteTurnToMove = !whiteTurnToMove;
             return true;
@@ -131,13 +131,13 @@ public class ChessBoard {
          chessBoard[0][6].setPiece(new Knight(getSquare(0, 6), false));
         chessBoard[0][7].setPiece(new Rook(getSquare(0, 7), false));
 
-//         for (int col = 0; col < 8; col++) {
-//         chessBoard[1][col].setPiece(new Pawn(getSquare(1, col), false));
-//         }
-//
-//         for (int col = 0; col < 8; col++) {
-//         chessBoard[6][col].setPiece(new Pawn(getSquare(6, col), true));
-//         }
+         for (int col = 0; col < 8; col++) {
+         chessBoard[1][col].setPiece(new Pawn(getSquare(1, col), false));
+         }
+
+         for (int col = 0; col < 8; col++) {
+         chessBoard[6][col].setPiece(new Pawn(getSquare(6, col), true));
+         }
 
         // White back row
         chessBoard[7][0].setPiece(new Rook(getSquare(7, 0), true));

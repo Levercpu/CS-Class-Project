@@ -36,15 +36,15 @@ abstract public class Piece {
 
     public ArrayList<Square> getHorizontalLine() {
         ArrayList<Square> squares = new ArrayList<Square>();
-        for (int i = currentlyOn.x - 1; i >= 0; i--) {
-            if (ChessBoard.getSquareOccupied(i, currentlyOn.y))
+        for (int i = currentlyOn.row - 1; i >= 0; i--) {
+            if (ChessBoard.getSquareOccupied(i, currentlyOn.col))
                 break;
-            squares.add(ChessBoard.getSquare(i, currentlyOn.y));
+            squares.add(ChessBoard.getSquare(i, currentlyOn.col));
         }
-        for (int i = currentlyOn.x + 1; i < 8; i++) {
-            if (ChessBoard.getSquareOccupied(i, currentlyOn.y))
+        for (int i = currentlyOn.row + 1; i < 8; i++) {
+            if (ChessBoard.getSquareOccupied(i, currentlyOn.col))
                 break;
-            squares.add(ChessBoard.getSquare(i, currentlyOn.y));
+            squares.add(ChessBoard.getSquare(i, currentlyOn.col));
 
         }
         return squares;
@@ -59,19 +59,19 @@ abstract public class Piece {
 
     public ArrayList<Square> getVerticalLine() {
         ArrayList<Square> squares = new ArrayList<Square>();
-        for (int i = currentlyOn.y - 1; i >= 0; i--) {
-            if (ChessBoard.getSquareOccupied(currentlyOn.x, i)) {
+        for (int i = currentlyOn.col - 1; i >= 0; i--) {
+            if (ChessBoard.getSquareOccupied(currentlyOn.row, i)) {
                 //System.out.println(ChessBoard.getSquare(i, currentlyOn.x).getPiece());
                 break;
             }
-            squares.add(ChessBoard.getSquare(currentlyOn.x, i));
+            squares.add(ChessBoard.getSquare(currentlyOn.row, i));
         }
-        for (int i = currentlyOn.y + 1; i < 8; i++) {
-            if (ChessBoard.getSquareOccupied(currentlyOn.x, i)) {
+        for (int i = currentlyOn.col + 1; i < 8; i++) {
+            if (ChessBoard.getSquareOccupied(currentlyOn.row, i)) {
                 //System.out.println(ChessBoard.getSquare(i, currentlyOn.x).getPiece());
                 break;
             }
-            squares.add(ChessBoard.getSquare(currentlyOn.x, i));
+            squares.add(ChessBoard.getSquare(currentlyOn.row, i));
         }
         return squares;
     }
@@ -103,8 +103,8 @@ abstract public class Piece {
 
     private ArrayList<Square> getLine(int dx, int dy) {
         ArrayList<Square> squares = new ArrayList<Square>();
-        int x = currentlyOn.x + dx;
-        int y = currentlyOn.y + dy;
+        int x = currentlyOn.row + dx;
+        int y = currentlyOn.col + dy;
         while (x >= 0 && x < 8 && y >= 0 && y < 8) {
             Square square = ChessBoard.getSquare(x, y);
             if (square.getOccupied()) {
@@ -119,8 +119,8 @@ abstract public class Piece {
 
     private ArrayList<Square> getCaptureLine(int dx, int dy) {
         ArrayList<Square> captures = new ArrayList<Square>();
-        int x = currentlyOn.x + dx;
-        int y = currentlyOn.y + dy;
+        int x = currentlyOn.row + dx;
+        int y = currentlyOn.col + dy;
         while (x >= 0 && x < 8 && y >= 0 && y < 8) {
             Square square = ChessBoard.getSquare(x, y);
             if (square.getOccupied()) {

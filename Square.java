@@ -1,16 +1,14 @@
-import java.util.Vector;
-
 public class Square {
     private Piece currentPiece;
     private boolean occupied;
-    public int x;
-    public int y;
+    public int row;
+    public int col;
     public boolean getOccupied() {
         return occupied;
     }
-    public Square(int x, int y) {
-        this.x = x;
-        this.y = y;
+    public Square(int row, int col) {
+        this.row = row;
+        this.col = col;
         occupied = false;
     }
     public Piece getPiece() {

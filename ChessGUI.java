@@ -1,7 +1,6 @@
 import javax.swing.*;
 
 import java.awt.*;
-import java.util.ArrayList;
 
 public class ChessGUI extends JFrame {
 
@@ -21,7 +20,7 @@ public class ChessGUI extends JFrame {
                 JButton square = new JButton();
 
                 square.setFont(new Font("SansSerif", Font.PLAIN, 39));
-                if ((row + col) % 2 == 0) {
+                if ((row + col) % 2 == 1) {
                     square.setBackground(new Color(125, 148, 93));
                 } else {
                     square.setBackground(new Color(238, 238, 213));
@@ -48,17 +47,18 @@ public class ChessGUI extends JFrame {
                 int finalCol = col;
                 square.addActionListener(e -> {if (clickedSquare==null) {
                     clickedSquare = ChessBoard.getSquare(finalRow, finalCol);
-                    ArrayList<Square> possibleMoves = new ArrayList<>(clickedSquare.getPiece().getValidCaptures());
-                    possibleMoves.addAll(clickedSquare.getPiece().getValidMoves());
-                    for (Square move: possibleMoves) {
-                        buttons[move.x][move.y].setBackground(new Color(255,0,0));
+                    for (Square validCapture: clickedSquare.getPiece().getValidCaptures()) {
+                        buttons[validCapture.row][validCapture.col].setBackground(new Color(255,0,0));
+                    }
+                    for (Square validMoves: clickedSquare.getPiece().getValidMoves()) {
+                        buttons[validMoves.row][validMoves.col].setBackground(new Color(0,0,255));
                     }
                 } else {
                     ChessBoard.attemptMove(clickedSquare,ChessBoard.getSquare(finalRow,finalCol));
                     clickedSquare = null;
                             for (int row2 = 0; row2 < 8; row2++) {
                                 for (int col2 = 0; col2 < 8; col2++) {
-                                    if ((row2 + col2) % 2 == 0) {
+                                    if ((row2 + col2) % 2 == 1) {
                                         buttons[row2][col2].setBackground(new Color(125, 148, 93));
                                     } else {
                                         buttons[row2][col2].setBackground(new Color(238, 238, 213));
