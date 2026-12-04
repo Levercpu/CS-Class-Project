@@ -10,7 +10,7 @@ public class King extends Piece {
         ArrayList<Square> kingMoves = new ArrayList<Square>();
         for (int x = -1; x <= 1; x++) {
             for (int y = -1; y <= 1; y++) {
-                kingMoves.add(ChessBoard.getSquare(currentlyOn.x + x, currentlyOn.y + y));
+                kingMoves.add(ChessBoard.getSquare(currentlyOn.row + x, currentlyOn.col + y));
             }
         }
         return kingMoves;
