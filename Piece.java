@@ -3,6 +3,7 @@ import java.util.ArrayList;
 abstract public class Piece {
     Square currentlyOn;
     boolean isWhite;
+    boolean hasMoved;
     public Square[] validMoves;
     public String type;
 
@@ -17,6 +18,7 @@ abstract public class Piece {
         currentlyOn = startingSquare;
         this.isWhite = isWhite;
         startingSquare.setPiece(this);
+        hasMoved = false;
     }
 
     public void moveTo(Square other) {
@@ -32,6 +34,7 @@ abstract public class Piece {
         currentlyOn.setPiece(null);
         currentlyOn = other;
         other.setPiece(this);
+        hasMoved = true;
     }
 
     public ArrayList<Square> getHorizontalLine() {

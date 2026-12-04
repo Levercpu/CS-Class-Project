@@ -12,6 +12,8 @@ public class Pawn extends Piece{
         if (!ChessBoard.getSquareOccupied(currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col)) {
             validPawnMoves.add(ChessBoard.getSquare(currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col));
         }
+        if (!hasMoved && !ChessBoard.getSquareOccupied(currentlyOn.row + (isWhite ? -2 : 2), currentlyOn.col))
+            validPawnMoves.add(ChessBoard.getSquare(currentlyOn.row + (isWhite ? -2 : 2), currentlyOn.col));
         return validPawnMoves;
 
     }

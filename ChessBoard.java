@@ -85,7 +85,7 @@ public class ChessBoard {
         }
         System.out.println("check 1");
         Piece piece = from.getPiece();
-        if (to.getOccupied() || (to.getOccupied() ? to.getPiece().isWhite == piece.isWhite : false)) {
+        if ((to.getOccupied() && to.getPiece().isWhite == piece.isWhite)) {
             return false;
         }
         System.out.println("check 2");
