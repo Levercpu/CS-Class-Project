@@ -64,8 +64,15 @@ public class ChessBoard {
                 if (!sq.equals(square)) {
                     if (sq.getOccupied()) {
                         Piece p = sq.getPiece();
-                        if (p.isWhite != whitePlayer && ((p.getValidCaptures().contains(square) || p.getValidMoves().contains(square)))) {
-                            return true;
+                        if (p.isWhite !=whitePlayer) {
+                            if (p instanceof King) {
+                                if (Math.abs(sq.row - square.row) <= 1 && Math.abs(sq.col - square.col) <= 1)
+                                    return true;
+                            } else {
+                                if (p.getValidNextTurnCaptures().contains(square)) {
+                                    return true;
+                                }
+                            }
                         }
                     }
                 }

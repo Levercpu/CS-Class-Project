@@ -18,8 +18,15 @@ public class Queen extends Piece {
         ArrayList<Square> captures = getHorizontalCaptures();
         
         captures.addAll(getVerticalCaptures());
-        captures.addAll(getVerticalCaptures()); // ....twice? why?
+        captures.addAll(getDiagonalCaptures()); // ....twice? why?
         return captures;
+    }
+    @Override
+    public ArrayList<Square> getValidNextTurnCaptures() {
+        ArrayList<Square> queenMoves = getHorizontalLineWithExtra();
+        queenMoves.addAll(getVerticalLineWithExtra());
+        queenMoves.addAll(getDiagonalLinesWithExtra());
+        return queenMoves;
     }
 
 }

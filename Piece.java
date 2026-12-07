@@ -10,6 +10,8 @@ abstract public class Piece {
     public abstract ArrayList<Square> getValidMoves();
 
     public abstract ArrayList<Square> getValidCaptures();
+
+    public abstract ArrayList<Square> getValidNextTurnCaptures();
 //        return new ArrayList<Square>(); // TODO: just use the movement methods but only the exact squares that would
 //                                        // break the loop~
 //    }
@@ -52,6 +54,21 @@ abstract public class Piece {
         }
         return squares;
     }
+    public ArrayList<Square> getHorizontalLineWithExtra() {
+        ArrayList<Square> squares = new ArrayList<Square>();
+        for (int i = currentlyOn.row - 1; i >= 0; i--) {
+            squares.add(ChessBoard.getSquare(i, currentlyOn.col));
+            if (ChessBoard.getSquareOccupied(i, currentlyOn.col))
+                break;
+        }
+        for (int i = currentlyOn.row + 1; i < 8; i++) {
+            squares.add(ChessBoard.getSquare(i, currentlyOn.col));
+            if (ChessBoard.getSquareOccupied(i, currentlyOn.col))
+                break;
+
+        }
+        return squares;
+    }
 
     public ArrayList<Square> getHorizontalCaptures() {
         ArrayList<Square> captures = new ArrayList<Square>();
@@ -78,6 +95,24 @@ abstract public class Piece {
         }
         return squares;
     }
+    public ArrayList<Square> getVerticalLineWithExtra() {
+        ArrayList<Square> squares = new ArrayList<Square>();
+        for (int i = currentlyOn.col - 1; i >= 0; i--) {
+            squares.add(ChessBoard.getSquare(currentlyOn.row, i));
+            if (ChessBoard.getSquareOccupied(currentlyOn.row, i)) {
+                //System.out.println(ChessBoard.getSquare(i, currentlyOn.x).getPiece());
+                break;
+            }
+        }
+        for (int i = currentlyOn.col + 1; i < 8; i++) {
+            squares.add(ChessBoard.getSquare(currentlyOn.row, i));
+            if (ChessBoard.getSquareOccupied(currentlyOn.row, i)) {
+                //System.out.println(ChessBoard.getSquare(i, currentlyOn.x).getPiece());
+                break;
+            }
+        }
+        return squares;
+    }
 
     public ArrayList<Square> getVerticalCaptures() {
         ArrayList<Square> captures = new ArrayList<Square>();
@@ -86,12 +121,21 @@ abstract public class Piece {
         return captures;
     }
 
+
     public ArrayList<Square> getDiagonalLines() {
         ArrayList<Square> squares = new ArrayList<Square>();
         squares.addAll(getLine(-1, -1));
         squares.addAll(getLine(-1, 1));
         squares.addAll(getLine(1, -1));
         squares.addAll(getLine(1, 1));
+        return squares;
+    }
+    public ArrayList<Square> getDiagonalLinesWithExtra() {
+        ArrayList<Square> squares = new ArrayList<Square>();
+        squares.addAll(getLineWithExtra(-1, -1));
+        squares.addAll(getLineWithExtra(-1, 1));
+        squares.addAll(getLineWithExtra(1, -1));
+        squares.addAll(getLineWithExtra(1, 1));
         return squares;
     }
 
@@ -104,6 +148,8 @@ abstract public class Piece {
         return captures;
     }
 
+
+
     private ArrayList<Square> getLine(int dx, int dy) {
         ArrayList<Square> squares = new ArrayList<Square>();
         int x = currentlyOn.row + dx;
@@ -114,6 +160,21 @@ abstract public class Piece {
                 break;
             }
             squares.add(square);
+            x += dx;
+            y += dy;
+        }
+        return squares;
+    }
+    private ArrayList<Square> getLineWithExtra(int dx, int dy) {
+        ArrayList<Square> squares = new ArrayList<Square>();
+        int x = currentlyOn.row + dx;
+        int y = currentlyOn.col + dy;
+        while (x >= 0 && x < 8 && y >= 0 && y < 8) {
+            Square square = ChessBoard.getSquare(x, y);
+            squares.add(square);
+            if (square.getOccupied()) {
+                break;
+            }
             x += dx;
             y += dy;
         }
@@ -136,6 +197,17 @@ abstract public class Piece {
             y += dy;
         }
         return captures;
+    }
+    public ArrayList<Square> getUninterruptedLine(int dRow, int dCol) {
+        ArrayList<Square> squares = new ArrayList<Square>();
+        int x = currentlyOn.row + dRow;
+        int y = currentlyOn.col + dCol;
+        while (x >= 0 && x < 8 && y >= 0 && y < 8) {
+            squares.add(ChessBoard.getSquare(x,y));
+            x += dRow;
+            y += dCol;
+        }
+        return squares;
     }
 
     public String getType() {

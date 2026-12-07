@@ -26,4 +26,17 @@ public class King extends Piece {
         }
         return kingMoves;
     }
+
+    @Override
+    public ArrayList<Square> getValidNextTurnCaptures() {
+        ArrayList<Square> kingMoves = new ArrayList<Square>();
+        for (int rowDelta = -1; rowDelta <= 1; rowDelta++) {
+            for (int colDelta = -1; colDelta <= 1; colDelta++) {
+                ChessBoard.addIfValid(kingMoves,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, false, true, isWhite);
+                ChessBoard.addIfValid(kingMoves,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, true, true, isWhite);
+                ChessBoard.addIfValid(kingMoves,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, true, true, !isWhite);
+            }
+        }
+        return kingMoves;
+    }
 }

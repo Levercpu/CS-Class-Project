@@ -22,4 +22,16 @@ public class Pawn extends Piece{
         ChessBoard.addIfValid(validPawnMoves,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col-1, true, true, isWhite);
         return validPawnMoves;
     }
+    @Override
+    public ArrayList<Square> getValidNextTurnCaptures() {
+        ArrayList<Square> validPawnMoves = new ArrayList<>();
+        ChessBoard.addIfValid(validPawnMoves,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col+1, true, true, isWhite);
+        ChessBoard.addIfValid(validPawnMoves,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col-1, true, true, isWhite);
+        ChessBoard.addIfValid(validPawnMoves,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col+1, true, true, !isWhite);
+        ChessBoard.addIfValid(validPawnMoves,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col-1, true, true, !isWhite);
+        ChessBoard.addIfValid(validPawnMoves,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col+1, false, true, isWhite);
+        ChessBoard.addIfValid(validPawnMoves,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col-1, false, true, isWhite);
+        return validPawnMoves;
+    }
+
 }
