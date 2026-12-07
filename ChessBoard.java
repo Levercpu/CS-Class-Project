@@ -14,9 +14,27 @@ public class ChessBoard {
             }
         }
     }
+    public static boolean isValidSquareCoords(int row, int col, boolean wantOccupied, boolean okayIfAttacked, boolean isWhite) {
+        return row <= 7 && row >= 0 && col <= 7 && col >= 0 && getSquareOccupied(row, col) == wantOccupied
+                && (!wantOccupied || isWhite != getSquare(row, col).getPiece().isWhite) && (okayIfAttacked || !isAttackedOrWillBe(getSquare(row,col), isWhite));
+    }
+    public static boolean isValidSquareCoords(Square square, boolean wantOccupied, boolean okayIfAttacked, boolean isWhite) {
+        return isValidSquareCoords(square.row, square.col, wantOccupied, okayIfAttacked, isWhite);
+    }
+    public static void addIfValid(ArrayList<Square> list, int row, int col, boolean wantOccupied, boolean okayIfAttacked, boolean isWhite) {
+        if (isValidSquareCoords(row,col,wantOccupied, okayIfAttacked,isWhite))
+            list.add(ChessBoard.getSquare(row,col));
+    }
+    public static void addIfValid(ArrayList<Square> list, Square square, boolean wantOccupied, boolean okayIfAttacked, boolean isWhite) {
+        if (isValidSquareCoords(square,wantOccupied, okayIfAttacked,isWhite))
+            list.add(square);
+    }
 
     public static boolean getSquareOccupied(int row, int col) {
         return chessBoard[row][col].getOccupied();
+    }
+    public static boolean getSquareOccupied(Square square) {
+        return chessBoard[square.row][square.col].getOccupied();
     }
 
     public static Square getSquare(int row, int col) {
@@ -25,10 +43,30 @@ public class ChessBoard {
     public static boolean isAttacked(Square square, boolean whitePlayer) {
         for (Square[] row : chessBoard) {
             for (Square sq : row) {
-                if (sq.getOccupied()) {
-                    Piece p = sq.getPiece();
-                    if (p.isWhite != whitePlayer && p.getValidCaptures().contains(square)) {
-                        return true;
+                if (!sq.equals(square)) {
+                    if (sq.getOccupied()) {
+                        Piece p = sq.getPiece();
+                        if (p.isWhite != whitePlayer && p.getValidCaptures().contains(square)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+    public static boolean isAttacked(int row, int col, boolean whitePlayer) {
+        return isAttacked(getSquare(row,col),whitePlayer);
+    }
+    public static boolean isAttackedOrWillBe(Square square, boolean whitePlayer) {
+        for (Square[] row : chessBoard) {
+            for (Square sq : row) {
+                if (!sq.equals(square)) {
+                    if (sq.getOccupied()) {
+                        Piece p = sq.getPiece();
+                        if (p.isWhite != whitePlayer && ((p.getValidCaptures().contains(square) || p.getValidMoves().contains(square)))) {
+                            return true;
+                        }
                     }
                 }
             }

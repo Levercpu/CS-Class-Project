@@ -47,11 +47,13 @@ public class ChessGUI extends JFrame {
                 int finalCol = col;
                 square.addActionListener(e -> {if (clickedSquare==null) {
                     clickedSquare = ChessBoard.getSquare(finalRow, finalCol);
-                    for (Square validCapture: clickedSquare.getPiece().getValidCaptures()) {
-                        buttons[validCapture.row][validCapture.col].setBackground(new Color(255,0,0));
-                    }
-                    for (Square validMoves: clickedSquare.getPiece().getValidMoves()) {
-                        buttons[validMoves.row][validMoves.col].setBackground(new Color(0,0,255));
+                    if (clickedSquare.getOccupied()) {
+                        for (Square validCapture : clickedSquare.getPiece().getValidCaptures()) {
+                            buttons[validCapture.row][validCapture.col].setBackground(new Color(255, 0, 0));
+                        }
+                        for (Square validMoves : clickedSquare.getPiece().getValidMoves()) {
+                            buttons[validMoves.row][validMoves.col].setBackground(new Color(0, 0, 255));
+                        }
                     }
                 } else {
                     ChessBoard.attemptMove(clickedSquare,ChessBoard.getSquare(finalRow,finalCol));
