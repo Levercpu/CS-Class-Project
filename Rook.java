@@ -19,4 +19,10 @@ public class Rook extends Piece {
         captures.addAll(getVerticalCaptures());
         return captures;
     }
+    @Override
+    public ArrayList<Square> getValidNextTurnCaptures() {
+        ArrayList<Square> rookMoves = getHorizontalLineWithExtra();
+        rookMoves.addAll(getVerticalLineWithExtra());
+        return rookMoves;
+    }
 }

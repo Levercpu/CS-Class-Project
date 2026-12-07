@@ -8,27 +8,72 @@ public class ChessBoard {
     private static Square[][] chessBoard = new Square[8][8];
     private static boolean whiteTurnToMove = true;
     static {
-        for (int i = 0; i < 8; i++) {
-            for (int j = 0; j < 8; j++) {
-                chessBoard[i][j] = new Square(i, j);
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                chessBoard[row][col] = new Square(row, col);
             }
         }
     }
-
-    public static boolean getSquareOccupied(int i1, int i2) {
-        return chessBoard[i1][i2].getOccupied();
+    public static boolean isValidSquareCoords(int row, int col, boolean wantOccupied, boolean okayIfAttacked, boolean isWhite) {
+        return row <= 7 && row >= 0 && col <= 7 && col >= 0 && getSquareOccupied(row, col) == wantOccupied
+                && (!wantOccupied || isWhite != getSquare(row, col).getPiece().isWhite) && (okayIfAttacked || !isAttackedOrWillBe(getSquare(row,col), isWhite));
+    }
+    public static boolean isValidSquareCoords(Square square, boolean wantOccupied, boolean okayIfAttacked, boolean isWhite) {
+        return isValidSquareCoords(square.row, square.col, wantOccupied, okayIfAttacked, isWhite);
+    }
+    public static void addIfValid(ArrayList<Square> list, int row, int col, boolean wantOccupied, boolean okayIfAttacked, boolean isWhite) {
+        if (isValidSquareCoords(row,col,wantOccupied, okayIfAttacked,isWhite))
+            list.add(ChessBoard.getSquare(row,col));
+    }
+    public static void addIfValid(ArrayList<Square> list, Square square, boolean wantOccupied, boolean okayIfAttacked, boolean isWhite) {
+        if (isValidSquareCoords(square,wantOccupied, okayIfAttacked,isWhite))
+            list.add(square);
     }
 
-    public static Square getSquare(int i1, int i2) {
-        return chessBoard[i1][i2];
+    public static boolean getSquareOccupied(int row, int col) {
+        return chessBoard[row][col].getOccupied();
+    }
+    public static boolean getSquareOccupied(Square square) {
+        return chessBoard[square.row][square.col].getOccupied();
+    }
+
+    public static Square getSquare(int row, int col) {
+        return chessBoard[row][col];
     }
     public static boolean isAttacked(Square square, boolean whitePlayer) {
         for (Square[] row : chessBoard) {
             for (Square sq : row) {
-                if (sq.getOccupied()) {
-                    Piece p = sq.getPiece();
-                    if (p.isWhite != whitePlayer && p.getValidCaptures().contains(square)) {
-                        return true;
+                if (!sq.equals(square)) {
+                    if (sq.getOccupied()) {
+                        Piece p = sq.getPiece();
+                        if (p.isWhite != whitePlayer && p.getValidCaptures().contains(square)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+    public static boolean isAttacked(int row, int col, boolean whitePlayer) {
+        return isAttacked(getSquare(row,col),whitePlayer);
+    }
+    public static boolean isAttackedOrWillBe(Square square, boolean whitePlayer) {
+        for (Square[] row : chessBoard) {
+            for (Square sq : row) {
+                if (!sq.equals(square)) {
+                    if (sq.getOccupied()) {
+                        Piece p = sq.getPiece();
+                        if (p.isWhite !=whitePlayer) {
+                            if (p instanceof King) {
+                                if (Math.abs(sq.row - square.row) <= 1 && Math.abs(sq.col - square.col) <= 1)
+                                    return true;
+                            } else {
+                                if (p.getValidNextTurnCaptures().contains(square)) {
+                                    return true;
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -85,19 +130,19 @@ public class ChessBoard {
         }
         System.out.println("check 1");
         Piece piece = from.getPiece();
-        if (to.getOccupied() || (to.getOccupied() ? to.getPiece().isWhite == piece.isWhite : false)) {
+        if ((to.getOccupied() && to.getPiece().isWhite == piece.isWhite)) {
             return false;
         }
         System.out.println("check 2");
-        System.out.println("Rook pos: " + piece.currentlyOn.x + "," + piece.currentlyOn.y);
+        System.out.println("Rook pos: " + piece.currentlyOn.row + "," + piece.currentlyOn.col);
         System.out.println("Valid moves: " + piece.getValidMoves());
         for (Square sq : piece.getValidMoves()) {
-            System.out.println("Move: " + sq.y + ", " + sq.x);
+            System.out.println("Move: " + sq.col + ", " + sq.row);
         }
-        System.out.println("Target 'to': " + to.y + ", " + to.x);
+        System.out.println("Target 'to': " + to.col + ", " + to.row);
         if (piece.getValidMoves().contains(to) || piece.getValidCaptures().contains(to)) {
             System.out.println("check 3");
-            ChessGame.getGUI().getButton(piece.currentlyOn.x, piece.currentlyOn.y).setIcon(null);
+            ChessGame.getGUI().getButton(piece.currentlyOn.row, piece.currentlyOn.col).setIcon(null);
             piece.moveTo(to);
             ImageIcon icon = new ImageIcon("src/images/pieces/missingno.png");
             String color = piece.isWhite ? "white" : "black";
@@ -111,7 +156,7 @@ public class ChessBoard {
                 default -> "missingno";
             };
             icon = new ImageIcon("src/images/pieces/" + color + type + ".png");
-            ChessGame.getGUI().getButton(piece.currentlyOn.x, piece.currentlyOn.y).setIcon(new ImageIcon(icon.getImage().getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
+            ChessGame.getGUI().getButton(piece.currentlyOn.row, piece.currentlyOn.col).setIcon(new ImageIcon(icon.getImage().getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
 
             whiteTurnToMove = !whiteTurnToMove;
             return true;

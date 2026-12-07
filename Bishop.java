@@ -17,5 +17,8 @@ public class Bishop extends Piece{
     public ArrayList<Square> getValidCaptures() {
         return getDiagonalCaptures();
     }
-
+    @Override
+    public ArrayList<Square> getValidNextTurnCaptures() {
+        return getDiagonalLinesWithExtra();
+    }
 }

@@ -8,9 +8,9 @@ public class King extends Piece {
 
     public ArrayList<Square> getValidMoves() {
         ArrayList<Square> kingMoves = new ArrayList<Square>();
-        for (int x = -1; x <= 1; x++) {
-            for (int y = -1; y <= 1; y++) {
-                kingMoves.add(ChessBoard.getSquare(currentlyOn.x + x, currentlyOn.y + y));
+        for (int rowDelta = currentlyOn.row > 0 ? -1 : 0; rowDelta <= (currentlyOn.row < 7 ? 1 : 0); rowDelta++) {
+            for (int colDelta = currentlyOn.col > 0 ? -1 : 0; colDelta <= (currentlyOn.col < 7 ? 1 : 0); colDelta++) {
+                ChessBoard.addIfValid(kingMoves,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, false, false, isWhite);
             }
         }
         return kingMoves;
@@ -18,8 +18,25 @@ public class King extends Piece {
 
     @Override
     public ArrayList<Square> getValidCaptures() {
-        ArrayList<Square> captures = getValidMoves();
-        getValidMoves().remove(currentlyOn);
-        return captures;
+        ArrayList<Square> kingMoves = new ArrayList<Square>();
+        for (int rowDelta = -1; rowDelta <= 1; rowDelta++) {
+            for (int colDelta = -1; colDelta <= 1; colDelta++) {
+                ChessBoard.addIfValid(kingMoves,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, true, false, isWhite);
+            }
+        }
+        return kingMoves;
+    }
+
+    @Override
+    public ArrayList<Square> getValidNextTurnCaptures() {
+        ArrayList<Square> kingMoves = new ArrayList<Square>();
+        for (int rowDelta = -1; rowDelta <= 1; rowDelta++) {
+            for (int colDelta = -1; colDelta <= 1; colDelta++) {
+                ChessBoard.addIfValid(kingMoves,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, false, true, isWhite);
+                ChessBoard.addIfValid(kingMoves,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, true, true, isWhite);
+                ChessBoard.addIfValid(kingMoves,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, true, true, !isWhite);
+            }
+        }
+        return kingMoves;
     }
 }
