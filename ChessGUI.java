@@ -1,4 +1,5 @@
 import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.io.File;
 import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
@@ -7,8 +8,9 @@ import javax.swing.*;
 
 public class ChessGUI extends JFrame {
 
-    private JButton[][] buttons = new JButton[8][8];
+    private static JButton[][] buttons = new JButton[8][8];
     private static Square clickedSquare = null;
+    private static final Icon BLANK = new ImageIcon(new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB));
 
     public ChessGUI(ChessBoard board) {
 
@@ -81,6 +83,10 @@ public class ChessGUI extends JFrame {
                         if (playerMoved) {
                             board.computerMove(false, board.getLevel());
                         }
+                        if (ChessGame.fogOfWar) {
+                            createFog(ChessBoard.getVisibleSquares(true));
+                        }
+
                     }
                 });
                 buttons[row][col] = square;
@@ -91,6 +97,9 @@ public class ChessGUI extends JFrame {
         add(chessPanel);
 
         setVisible(true);
+        if (ChessGame.fogOfWar) {
+            createFog(ChessBoard.getVisibleSquares(true));
+        }
     }
 
     public JButton getButton(int x, int y) {
@@ -117,6 +126,28 @@ public class ChessGUI extends JFrame {
             clip.start();
         } catch (Exception e) {
             e.printStackTrace();
+        }
+    }
+
+    public static void createFog(boolean[][] squares) {
+        for (int i = 0; i < 8; i++) {
+            for (int j = 0; j < 8; j++) {
+                JButton b = buttons[i][j];
+
+                if (b.getClientProperty("normalBg") == null) {
+                    b.putClientProperty("normalBg", b.getBackground());
+                }
+
+                if (!squares[i][j]) {
+                    b.setDisabledIcon(BLANK);
+                    b.setEnabled(false);
+                    b.setOpaque(true);
+                    b.setBackground(new Color(182, 190, 156));
+                } else {
+                    b.setEnabled(true);
+                    b.setBackground((Color) b.getClientProperty("normalBg"));
+                }
+            }
         }
     }
 }

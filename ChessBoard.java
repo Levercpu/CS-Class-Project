@@ -1,10 +1,14 @@
 import java.awt.*;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
 import javax.swing.*;
 
 public class ChessBoard {
 
     private static Square[][] chessBoard = new Square[8][8];
+    private Square[][] empty = new Square[8][8];
     private int level;
     private static boolean whiteTurnToMove = true;
     static {
@@ -116,12 +120,20 @@ public class ChessBoard {
 
     public boolean computerMove(boolean isWhite, int level) {
         System.out.println(level + "ewewe");
-        return switch (level) {
+
+        boolean moved = switch (level) {
             case 0 -> makeRandomMove(isWhite);
             case 1 -> makeObviousMove(isWhite);
-            case 4 -> stockfishMove(isWhite);
+            case 2 -> stockfishMove(isWhite, 4);
+            case 3 -> stockfishMove(isWhite, 7);
+            case 4 -> stockfishMove(isWhite, 15);
             default -> makeRandomMove(isWhite);
         };
+        if (ChessGame.fogOfWar) {
+
+            System.err.println("fog");
+        }
+        return moved;
     }
 
     public static boolean makeRandomMove(boolean isWhite) {
@@ -156,6 +168,29 @@ public class ChessBoard {
         return attemptMove(move[0], move[1]);
     }
 
+    public static boolean[][] getVisibleSquares(boolean isWhite) {
+        boolean[][] visible = new boolean[8][8];
+
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                Piece piece = getSquare(row, col).getPiece();
+
+                if (piece != null && piece.isWhite == isWhite) {
+                    visible[row][col] = true;
+
+                    for (Square square : piece.getValidMoves()) {
+                        visible[square.row][square.col] = true;
+                    }
+                    for (Square square : piece.getValidCaptures()) {
+                        visible[square.row][square.col] = true;
+                    }
+                }
+            }
+        }
+
+        return visible;
+    }
+
     public static boolean makeObviousMove(boolean isWhite) {
         if (isWhite != whiteTurnToMove) {
             return false;
@@ -178,7 +213,7 @@ public class ChessBoard {
             return makeRandomMove(isWhite);
         } else {
             Square[] move = moves.get(
-                    // goofy ahh line, this just picks a random move
+                    // goofy line, this just picks a random move
                     java.util.concurrent.ThreadLocalRandom.current().nextInt(moves.size()));
             return attemptMove(move[0], move[1]);
         }
@@ -268,14 +303,33 @@ public class ChessBoard {
     }
 
     public void populateBoard() {
-        chessBoard[0][0].setPiece(new Rook(getSquare(0, 0), false));
-        chessBoard[0][1].setPiece(new Knight(getSquare(0, 1), false));
-        chessBoard[0][2].setPiece(new Bishop(getSquare(0, 2), false));
-        chessBoard[0][3].setPiece(new Queen(getSquare(0, 3), false));
-        chessBoard[0][4].setPiece(new King(getSquare(0, 4), false));
-        chessBoard[0][5].setPiece(new Bishop(getSquare(0, 5), false));
-        chessBoard[0][6].setPiece(new Knight(getSquare(0, 6), false));
-        chessBoard[0][7].setPiece(new Rook(getSquare(0, 7), false));
+
+        List<Integer> numbers = new ArrayList<>();
+        for (int i = 0; i <= 7; i++) {
+            numbers.add(i);
+        }
+
+        if (ChessGame.chess960 == true) {
+            Collections.shuffle(numbers, new Random());
+        }
+
+        System.out.println(numbers);
+        System.err.println(ChessGame.chess960);
+
+        for (int i = 0; i < chessBoard.length; i++) {
+            for (int j = 0; j < chessBoard[i].length; j++) {
+                chessBoard[i][j].setPiece(null);
+            }
+        }
+
+        chessBoard[0][numbers.get(0)].setPiece(new Rook(getSquare(0, numbers.get(0)), false));
+        chessBoard[0][numbers.get(1)].setPiece(new Knight(getSquare(0, numbers.get(1)), false));
+        chessBoard[0][numbers.get(2)].setPiece(new Bishop(getSquare(0, numbers.get(2)), false));
+        chessBoard[0][numbers.get(3)].setPiece(new Queen(getSquare(0, numbers.get(3)), false));
+        chessBoard[0][numbers.get(4)].setPiece(new King(getSquare(0, numbers.get(4)), false));
+        chessBoard[0][numbers.get(5)].setPiece(new Bishop(getSquare(0, numbers.get(5)), false));
+        chessBoard[0][numbers.get(6)].setPiece(new Knight(getSquare(0, numbers.get(6)), false));
+        chessBoard[0][numbers.get(7)].setPiece(new Rook(getSquare(0, numbers.get(7)), false));
 
         for (int col = 0; col < 8; col++) {
             chessBoard[1][col].setPiece(new Pawn(getSquare(1, col), false));
@@ -286,14 +340,14 @@ public class ChessBoard {
         }
 
         // White back row
-        chessBoard[7][0].setPiece(new Rook(getSquare(7, 0), true));
-        chessBoard[7][1].setPiece(new Knight(getSquare(7, 1), true));
-        chessBoard[7][2].setPiece(new Bishop(getSquare(7, 2), true));
-        chessBoard[7][3].setPiece(new Queen(getSquare(7, 3), true));
-        chessBoard[7][4].setPiece(new King(getSquare(7, 4), true));
-        chessBoard[7][5].setPiece(new Bishop(getSquare(7, 5), true));
-        chessBoard[7][6].setPiece(new Knight(getSquare(7, 6), true));
-        chessBoard[7][7].setPiece(new Rook(getSquare(7, 7), true));
+        chessBoard[7][numbers.get(0)].setPiece(new Rook(getSquare(7, numbers.get(0)), true));
+        chessBoard[7][numbers.get(1)].setPiece(new Knight(getSquare(7, numbers.get(1)), true));
+        chessBoard[7][numbers.get(2)].setPiece(new Bishop(getSquare(7, numbers.get(2)), true));
+        chessBoard[7][numbers.get(3)].setPiece(new Queen(getSquare(7, numbers.get(3)), true));
+        chessBoard[7][numbers.get(4)].setPiece(new King(getSquare(7, numbers.get(4)), true));
+        chessBoard[7][numbers.get(5)].setPiece(new Bishop(getSquare(7, numbers.get(5)), true));
+        chessBoard[7][numbers.get(6)].setPiece(new Knight(getSquare(7, numbers.get(6)), true));
+        chessBoard[7][numbers.get(7)].setPiece(new Rook(getSquare(7, numbers.get(7)), true));
     }
 
     public int getLevel() {
@@ -375,7 +429,7 @@ public class ChessBoard {
                 : symbol;
     }
 
-    public boolean stockfishMove(boolean isWhite) {
+    public boolean stockfishMove(boolean isWhite, int engineLevel) {
         if (isWhite != whiteTurnToMove) {
             return false;
         }
@@ -383,7 +437,7 @@ public class ChessBoard {
         // java isnt a real language how does this work ;-;
 
         try {
-            String bestMove = ChessGame.engine.getBestMove(fen, 15);
+            String bestMove = ChessGame.engine.getBestMove(fen, engineLevel);
             System.out.println(getSquare(bestMove.charAt(0) - 'a', (bestMove.charAt(1) - 'a' + '0')).getPiece());
             attemptMove(
                     getSquare((8 - (bestMove.charAt(1) - '0')), (bestMove.charAt(0) - 'a')),
@@ -392,10 +446,6 @@ public class ChessBoard {
             e.printStackTrace();
         }
         return true;
-        // Square[] move = moves.get(
-        // // goofy ahh line, this just picks a random move
-        // java.util.concurrent.ThreadLocalRandom.current().nextInt(moves.size()));
-        // return attemptMove(move[0], move[1]);
     }
 
     public void setLevel(int level) {
