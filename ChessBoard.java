@@ -18,11 +18,10 @@ public class ChessBoard {
     }
     public static void updateMoveSet() {
         possibleMoves.clear();
-        ArrayList<ArrayList<MovePair>> allMoves;
+        HashMap.
         for (Square[] row: chessBoard) {
             for (Square square: row) {
                 if (square.getOccupied()) {
-
                     allMoves.add(square.getPiece().getValidMoves());
                 }
             }
@@ -35,13 +34,19 @@ public class ChessBoard {
     public static boolean isValidSquareCoords(Square square, boolean wantOccupied, boolean okayIfAttacked, boolean isWhite) {
         return isValidSquareCoords(square.row, square.col, wantOccupied, okayIfAttacked, isWhite);
     }
-    public static void addIfValid(ArrayList<Square> list, int row, int col, boolean wantOccupied, boolean okayIfAttacked, boolean isWhite) {
-        if (isValidSquareCoords(row,col,wantOccupied, okayIfAttacked,isWhite))
-            list.add(ChessBoard.getSquare(row,col));
+    public static void addIfValid(HashMap<MovePair, ArrayList<MovePair>> list, Square currentlyOn, int row, int col, boolean wantOccupied, boolean okayIfAttacked, boolean isWhite) {
+        if (isValidSquareCoords(row,col,wantOccupied, okayIfAttacked,isWhite)) {
+            ArrayList<MovePair> arrayList = new ArrayList<>();
+            arrayList.add(new MovePair(currentlyOn, ChessBoard.getSquare(row,col)));
+            list.put(new MovePair(currentlyOn, ChessBoard.getSquare(row,col)),arrayList);
+        }
     }
-    public static void addIfValid(ArrayList<Square> list, Square square, boolean wantOccupied, boolean okayIfAttacked, boolean isWhite) {
-        if (isValidSquareCoords(square,wantOccupied, okayIfAttacked,isWhite))
-            list.add(square);
+    public static void addIfValid(HashMap<MovePair, ArrayList<MovePair>> list, Square currentlyOn, Square square, boolean wantOccupied, boolean okayIfAttacked, boolean isWhite) {
+        if (isValidSquareCoords(square,wantOccupied, okayIfAttacked,isWhite)) {
+            ArrayList<MovePair> arrayList = new ArrayList<>();
+            arrayList.add(new MovePair(currentlyOn, square));
+            list.put(new MovePair(currentlyOn, square), arrayList);
+        }
     }
 
     public static boolean getSquareOccupied(int row, int col) {
