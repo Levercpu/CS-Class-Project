@@ -48,7 +48,7 @@ public class ChessGUI extends JFrame {
                 square.addActionListener(e -> {if (clickedSquare==null) {
                     clickedSquare = ChessBoard.getSquare(finalRow, finalCol);
                     if (clickedSquare.getOccupied()) {
-                        for (Square validCapture : clickedSquare.getPiece().getValidCaptures()) {
+                        for (Square validCapture : clickedSquare.getPiece().getValidCaptures().values().stream(m -> m.to)) {
                             buttons[validCapture.row][validCapture.col].setBackground(new Color(255, 0, 0));
                         }
                         for (Square validMoves : clickedSquare.getPiece().getValidMoves()) {

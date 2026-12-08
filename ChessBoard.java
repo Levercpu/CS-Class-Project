@@ -18,11 +18,10 @@ public class ChessBoard {
     }
     public static void updateMoveSet() {
         possibleMoves.clear();
-        HashMap.
         for (Square[] row: chessBoard) {
             for (Square square: row) {
                 if (square.getOccupied()) {
-                    allMoves.add(square.getPiece().getValidMoves());
+                    possibleMoves.putAll(square.getPiece().getValidMoves());
                 }
             }
         }
@@ -65,7 +64,7 @@ public class ChessBoard {
                 if (!sq.equals(square)) {
                     if (sq.getOccupied()) {
                         Piece p = sq.getPiece();
-                        if (p.isWhite != whitePlayer && p.getValidCaptures().contains(square)) {
+                        if (p.isWhite != whitePlayer && p.getValidCaptures().containsKey(new MovePair(p.currentlyOn,square))) {
                             return true;
                         }
                     }
@@ -131,9 +130,9 @@ public class ChessBoard {
         if (kingSquare == null) {
             return false;
         }
-        ArrayList<Square> remainingMoves = kingSquare.getPiece().getValidMoves();
+        HashMap<MovePair,ArrayList<MovePair>> remainingMoves = kingSquare.getPiece().getValidMoves();
         for (int i = remainingMoves.size() - 1; i >= 0; i--) {
-            if (isAttacked(remainingMoves.get(i), whitePlayer)) {
+            if (isAttacked(remainingMoves.get(i).getFirst().to, whitePlayer)) {
                 remainingMoves.remove(i);
             }
         }
@@ -158,11 +157,11 @@ public class ChessBoard {
             System.out.println("check 2");
             System.out.println("Rook pos: " + piece.currentlyOn.row + "," + piece.currentlyOn.col);
             System.out.println("Valid moves: " + piece.getValidMoves());
-            for (Square sq : piece.getValidMoves()) {
-                System.out.println("Move: " + sq.col + ", " + sq.row);
+            for (MovePair m : piece.getValidMoves().keySet()) {
+                System.out.println("Move: " + m.to.col + ", " + m.to.row);
             }
             System.out.println("Target 'to': " + to.col + ", " + to.row);
-            if (!piece.getValidMoves().contains(to) || piece.getValidCaptures().contains(to))
+            if (!piece.getValidMoves().containsValue(to) || piece.getValidCaptures().containsValue(to))
                 return false;
         }
         for (MovePair pair: moves) {
