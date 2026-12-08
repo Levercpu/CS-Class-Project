@@ -15,7 +15,7 @@ public class ChessGame {
             gui.setResizable(false);
             gui.setVisible(true);
             cGUI = gui;
-            board.attemptMove(ChessBoard.getSquare(7, 0), ChessBoard.getSquare(5, 0));
+            board.attemptMove(new MovePair(ChessBoard.getSquare(7, 0), ChessBoard.getSquare(5, 0)));
 
         });
     }

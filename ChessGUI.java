@@ -56,7 +56,8 @@ public class ChessGUI extends JFrame {
                         }
                     }
                 } else {
-                    ChessBoard.attemptMove(clickedSquare,ChessBoard.getSquare(finalRow,finalCol));
+                    ChessBoard.updateMoveSet();
+                    ChessBoard.attemptMove(new MovePair(clickedSquare,ChessBoard.getSquare(finalRow,finalCol)));
                     clickedSquare = null;
                             for (int row2 = 0; row2 < 8; row2++) {
                                 for (int col2 = 0; col2 < 8; col2++) {

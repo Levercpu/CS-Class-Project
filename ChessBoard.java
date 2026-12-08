@@ -2,15 +2,29 @@ import java.util.ArrayList;
 import javax.swing.*;
 
 import java.awt.*;
+import java.util.HashMap;
 
 public class ChessBoard {
 
     private static Square[][] chessBoard = new Square[8][8];
     private static boolean whiteTurnToMove = true;
+    private static HashMap<MovePair, ArrayList<MovePair>> possibleMoves;
     static {
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
                 chessBoard[row][col] = new Square(row, col);
+            }
+        }
+    }
+    public static void updateMoveSet() {
+        possibleMoves.clear();
+        ArrayList<ArrayList<MovePair>> allMoves;
+        for (Square[] row: chessBoard) {
+            for (Square square: row) {
+                if (square.getOccupied()) {
+
+                    allMoves.add(square.getPiece().getValidMoves());
+                }
             }
         }
     }
@@ -124,23 +138,32 @@ public class ChessBoard {
         return false;
     }
 
-    public static boolean attemptMove(Square from, Square to) {
-        if (from == null || to == null || from.getPiece() == null || from.getPiece().isWhite != whiteTurnToMove) {
-            return false;
+    public static boolean attemptMove(MovePair ... moves) {
+        for (MovePair pair: moves) {
+            Square from = pair.from;
+            Square to = pair.to;
+            if (from == null || to == null || from.getPiece() == null || from.getPiece().isWhite != whiteTurnToMove) {
+                return false;
+            }
+            System.out.println("check 1");
+            Piece piece = from.getPiece();
+            if ((to.getOccupied() && to.getPiece().isWhite == piece.isWhite)) {
+                return false;
+            }
+            System.out.println("check 2");
+            System.out.println("Rook pos: " + piece.currentlyOn.row + "," + piece.currentlyOn.col);
+            System.out.println("Valid moves: " + piece.getValidMoves());
+            for (Square sq : piece.getValidMoves()) {
+                System.out.println("Move: " + sq.col + ", " + sq.row);
+            }
+            System.out.println("Target 'to': " + to.col + ", " + to.row);
+            if (!piece.getValidMoves().contains(to) || piece.getValidCaptures().contains(to))
+                return false;
         }
-        System.out.println("check 1");
-        Piece piece = from.getPiece();
-        if ((to.getOccupied() && to.getPiece().isWhite == piece.isWhite)) {
-            return false;
-        }
-        System.out.println("check 2");
-        System.out.println("Rook pos: " + piece.currentlyOn.row + "," + piece.currentlyOn.col);
-        System.out.println("Valid moves: " + piece.getValidMoves());
-        for (Square sq : piece.getValidMoves()) {
-            System.out.println("Move: " + sq.col + ", " + sq.row);
-        }
-        System.out.println("Target 'to': " + to.col + ", " + to.row);
-        if (piece.getValidMoves().contains(to) || piece.getValidCaptures().contains(to)) {
+        for (MovePair pair: moves) {
+            Square from = pair.from;
+            Square to = pair.to;
+            Piece piece = from.getPiece();
             System.out.println("check 3");
             ChessGame.getGUI().getButton(piece.currentlyOn.row, piece.currentlyOn.col).setIcon(null);
             piece.moveTo(to);
@@ -159,10 +182,9 @@ public class ChessBoard {
             ChessGame.getGUI().getButton(piece.currentlyOn.row, piece.currentlyOn.col).setIcon(new ImageIcon(icon.getImage().getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
 
             whiteTurnToMove = !whiteTurnToMove;
-            return true;
-            // TODO: change the above so that it accounts for pawn movement rules
         }
-        return false;
+
+        return true;
 
     }
 

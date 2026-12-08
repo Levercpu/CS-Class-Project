@@ -13,6 +13,31 @@ public class King extends Piece {
                 ChessBoard.addIfValid(kingMoves,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, false, false, isWhite);
             }
         }
+        if (!hasMoved) {
+            int row = isWhite ? 7 : 0;
+            Square rook1 = ChessBoard.getSquare(row, 0);
+            Square rook2 = ChessBoard.getSquare(row, 7);
+            if (!rook1.getPiece().hasMoved) {
+                boolean canCastle = true;
+                for (Square s: rook1.getPiece().getHorizontalLineWithExtra()) {
+                    if (ChessBoard.isAttackedOrWillBe(s,isWhite)) {
+                        canCastle = false;
+                    }
+                }
+                if (canCastle)
+                    kingMoves.add(ChessBoard.getSquare(row,2));
+            }
+            if (!rook2.getPiece().hasMoved) {
+                boolean canCastle = true;
+                for (Square s: rook2.getPiece().getHorizontalLineWithExtra()) {
+                    if (ChessBoard.isAttackedOrWillBe(s,isWhite)) {
+                        canCastle = false;
+                    }
+                }
+                if (canCastle)
+                    kingMoves.add(ChessBoard.getSquare(row,6));
+            }
+        }
         return kingMoves;
     }
 

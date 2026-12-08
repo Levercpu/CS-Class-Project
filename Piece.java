@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.HashMap;
 
 abstract public class Piece {
     Square currentlyOn;
@@ -7,9 +8,9 @@ abstract public class Piece {
     public Square[] validMoves;
     public String type;
 
-    public abstract ArrayList<Square> getValidMoves();
+    public abstract HashMap<MovePair,ArrayList<MovePair>> getValidMoves();
 
-    public abstract ArrayList<Square> getValidCaptures();
+    public abstract HashMap<MovePair,ArrayList<MovePair>> getValidCaptures();
 
     public abstract ArrayList<Square> getValidNextTurnCaptures();
 //        return new ArrayList<Square>(); // TODO: just use the movement methods but only the exact squares that would
