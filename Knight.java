@@ -35,32 +35,32 @@ public class Knight extends  Piece{
     }
 
     @Override
-    public ArrayList<Square> getValidNextTurnCaptures() {
-        ArrayList<Square> returnArray = new ArrayList<>();
-        ChessBoard.addIfValid(returnArray,currentlyOn.row + 2, currentlyOn.col + 1, true, true, isWhite);
-        ChessBoard.addIfValid(returnArray,currentlyOn.row + 1, currentlyOn.col + 2, true, true, isWhite);
-        ChessBoard.addIfValid(returnArray,currentlyOn.row - 2, currentlyOn.col + 1, true, true, isWhite);
-        ChessBoard.addIfValid(returnArray,currentlyOn.row - 1, currentlyOn.col + 2, true, true, isWhite);
-        ChessBoard.addIfValid(returnArray,currentlyOn.row + 2, currentlyOn.col - 1, true, true, isWhite);
-        ChessBoard.addIfValid(returnArray,currentlyOn.row + 1, currentlyOn.col - 2, true, true, isWhite);
-        ChessBoard.addIfValid(returnArray,currentlyOn.row - 2, currentlyOn.col - 1, true, true, isWhite);
-        ChessBoard.addIfValid(returnArray,currentlyOn.row - 1, currentlyOn.col - 2, true, true, isWhite);
-        ChessBoard.addIfValid(returnArray,currentlyOn.row + 2, currentlyOn.col + 1, true, true, !isWhite);
-        ChessBoard.addIfValid(returnArray,currentlyOn.row + 1, currentlyOn.col + 2, true, true, !isWhite);
-        ChessBoard.addIfValid(returnArray,currentlyOn.row - 2, currentlyOn.col + 1, true, true, !isWhite);
-        ChessBoard.addIfValid(returnArray,currentlyOn.row - 1, currentlyOn.col + 2, true, true, !isWhite);
-        ChessBoard.addIfValid(returnArray,currentlyOn.row + 2, currentlyOn.col - 1, true, true, !isWhite);
-        ChessBoard.addIfValid(returnArray,currentlyOn.row + 1, currentlyOn.col - 2, true, true, !isWhite);
-        ChessBoard.addIfValid(returnArray,currentlyOn.row - 2, currentlyOn.col - 1, true, true, !isWhite);
-        ChessBoard.addIfValid(returnArray,currentlyOn.row - 1, currentlyOn.col - 2, true, true, !isWhite);
-        ChessBoard.addIfValid(returnArray,currentlyOn.row + 2, currentlyOn.col + 1, false, true, isWhite);
-        ChessBoard.addIfValid(returnArray,currentlyOn.row + 1, currentlyOn.col + 2, false, true, isWhite);
-        ChessBoard.addIfValid(returnArray,currentlyOn.row - 2, currentlyOn.col + 1, false, true, isWhite);
-        ChessBoard.addIfValid(returnArray,currentlyOn.row - 1, currentlyOn.col + 2, false, true, isWhite);
-        ChessBoard.addIfValid(returnArray,currentlyOn.row + 2, currentlyOn.col - 1, false, true, isWhite);
-        ChessBoard.addIfValid(returnArray,currentlyOn.row + 1, currentlyOn.col - 2, false, true, isWhite);
-        ChessBoard.addIfValid(returnArray,currentlyOn.row - 2, currentlyOn.col - 1, false, true, isWhite);
-        ChessBoard.addIfValid(returnArray,currentlyOn.row - 1, currentlyOn.col - 2, false, true, isWhite);
+    public HashMap<MovePair,ArrayList<MovePair>> getValidNextTurnCaptures() {
+        HashMap<MovePair,ArrayList<MovePair>> returnArray = new HashMap<>();
+        ChessBoard.addIfValid(returnArray,currentlyOn,currentlyOn.row + 2, currentlyOn.col + 1, true, true, isWhite);
+        ChessBoard.addIfValid(returnArray,currentlyOn,currentlyOn.row + 1, currentlyOn.col + 2, true, true, isWhite);
+        ChessBoard.addIfValid(returnArray,currentlyOn,currentlyOn.row - 2, currentlyOn.col + 1, true, true, isWhite);
+        ChessBoard.addIfValid(returnArray,currentlyOn,currentlyOn.row - 1, currentlyOn.col + 2, true, true, isWhite);
+        ChessBoard.addIfValid(returnArray,currentlyOn,currentlyOn.row + 2, currentlyOn.col - 1, true, true, isWhite);
+        ChessBoard.addIfValid(returnArray,currentlyOn,currentlyOn.row + 1, currentlyOn.col - 2, true, true, isWhite);
+        ChessBoard.addIfValid(returnArray,currentlyOn,currentlyOn.row - 2, currentlyOn.col - 1, true, true, isWhite);
+        ChessBoard.addIfValid(returnArray,currentlyOn,currentlyOn.row - 1, currentlyOn.col - 2, true, true, isWhite);
+        ChessBoard.addIfValid(returnArray,currentlyOn,currentlyOn.row + 2, currentlyOn.col + 1, true, true, !isWhite);
+        ChessBoard.addIfValid(returnArray,currentlyOn,currentlyOn.row + 1, currentlyOn.col + 2, true, true, !isWhite);
+        ChessBoard.addIfValid(returnArray,currentlyOn,currentlyOn.row - 2, currentlyOn.col + 1, true, true, !isWhite);
+        ChessBoard.addIfValid(returnArray,currentlyOn,currentlyOn.row - 1, currentlyOn.col + 2, true, true, !isWhite);
+        ChessBoard.addIfValid(returnArray,currentlyOn,currentlyOn.row + 2, currentlyOn.col - 1, true, true, !isWhite);
+        ChessBoard.addIfValid(returnArray,currentlyOn,currentlyOn.row + 1, currentlyOn.col - 2, true, true, !isWhite);
+        ChessBoard.addIfValid(returnArray,currentlyOn,currentlyOn.row - 2, currentlyOn.col - 1, true, true, !isWhite);
+        ChessBoard.addIfValid(returnArray,currentlyOn,currentlyOn.row - 1, currentlyOn.col - 2, true, true, !isWhite);
+        ChessBoard.addIfValid(returnArray,currentlyOn,currentlyOn.row + 2, currentlyOn.col + 1, false, true, isWhite);
+        ChessBoard.addIfValid(returnArray,currentlyOn,currentlyOn.row + 1, currentlyOn.col + 2, false, true, isWhite);
+        ChessBoard.addIfValid(returnArray,currentlyOn,currentlyOn.row - 2, currentlyOn.col + 1, false, true, isWhite);
+        ChessBoard.addIfValid(returnArray,currentlyOn,currentlyOn.row - 1, currentlyOn.col + 2, false, true, isWhite);
+        ChessBoard.addIfValid(returnArray,currentlyOn,currentlyOn.row + 2, currentlyOn.col - 1, false, true, isWhite);
+        ChessBoard.addIfValid(returnArray,currentlyOn,currentlyOn.row + 1, currentlyOn.col - 2, false, true, isWhite);
+        ChessBoard.addIfValid(returnArray,currentlyOn,currentlyOn.row - 2, currentlyOn.col - 1, false, true, isWhite);
+        ChessBoard.addIfValid(returnArray,currentlyOn,currentlyOn.row - 1, currentlyOn.col - 2, false, true, isWhite);
         return returnArray;
     }
 }

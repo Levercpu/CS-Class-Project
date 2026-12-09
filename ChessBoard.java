@@ -8,7 +8,7 @@ public class ChessBoard {
 
     private static Square[][] chessBoard = new Square[8][8];
     private static boolean whiteTurnToMove = true;
-    private static HashMap<MovePair, ArrayList<MovePair>> possibleMoves;
+    private static HashMap<MovePair, ArrayList<MovePair>> possibleMoves = new HashMap<>();
     static {
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
@@ -25,6 +25,14 @@ public class ChessBoard {
                 }
             }
         }
+    }
+    public static ArrayList<MovePair> getMoves(MovePair movePair) {
+        for (MovePair pair: possibleMoves.keySet()) {
+            if (pair.equals(movePair)) {
+                return possibleMoves.get(pair);
+            }
+        }
+        return new ArrayList<>();
     }
     public static boolean isValidSquareCoords(int row, int col, boolean wantOccupied, boolean okayIfAttacked, boolean isWhite) {
         return row <= 7 && row >= 0 && col <= 7 && col >= 0 && getSquareOccupied(row, col) == wantOccupied
@@ -87,7 +95,7 @@ public class ChessBoard {
                                 if (Math.abs(sq.row - square.row) <= 1 && Math.abs(sq.col - square.col) <= 1)
                                     return true;
                             } else {
-                                if (p.getValidNextTurnCaptures().contains(square)) {
+                                if (p.getValidNextTurnCaptures().keySet().stream().map(m->m.to).toList().contains(square)) {
                                     return true;
                                 }
                             }
@@ -161,7 +169,7 @@ public class ChessBoard {
                 System.out.println("Move: " + m.to.col + ", " + m.to.row);
             }
             System.out.println("Target 'to': " + to.col + ", " + to.row);
-            if (!piece.getValidMoves().containsValue(to) || piece.getValidCaptures().containsValue(to))
+            if (!piece.getValidMoves().values().stream().anyMatch(list -> list != null && list.contains(pair)) && !piece.getValidCaptures().values().stream().anyMatch(list -> list != null && list.contains(pair)))
                 return false;
         }
         for (MovePair pair: moves) {
@@ -185,8 +193,9 @@ public class ChessBoard {
             icon = new ImageIcon("src/images/pieces/" + color + type + ".png");
             ChessGame.getGUI().getButton(piece.currentlyOn.row, piece.currentlyOn.col).setIcon(new ImageIcon(icon.getImage().getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
 
-            whiteTurnToMove = !whiteTurnToMove;
+
         }
+        whiteTurnToMove = !whiteTurnToMove;
 
         return true;
 

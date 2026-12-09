@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class Queen extends Piece {
     public Queen(Square startingSquare, boolean isWhite) {
@@ -7,25 +8,25 @@ public class Queen extends Piece {
     }
 
     @Override
-    public ArrayList<Square> getValidMoves() {
-        ArrayList<Square> queenMoves = getHorizontalLine();
-        queenMoves.addAll(getVerticalLine());
-        queenMoves.addAll(getDiagonalLines());
+    public HashMap<MovePair,ArrayList<MovePair>> getValidMoves() {
+        HashMap<MovePair,ArrayList<MovePair>> queenMoves = getHorizontalLine();
+        queenMoves.putAll(getVerticalLine());
+        queenMoves.putAll(getDiagonalLines());
         return queenMoves;
     }
     @Override
-    public ArrayList<Square> getValidCaptures() {
-        ArrayList<Square> captures = getHorizontalCaptures();
+    public HashMap<MovePair,ArrayList<MovePair>> getValidCaptures() {
+        HashMap<MovePair,ArrayList<MovePair>> captures = getHorizontalCaptures();
         
-        captures.addAll(getVerticalCaptures());
-        captures.addAll(getDiagonalCaptures()); // ....twice? why?
+        captures.putAll(getVerticalCaptures());
+        captures.putAll(getDiagonalCaptures()); // ....twice? why?
         return captures;
     }
     @Override
-    public ArrayList<Square> getValidNextTurnCaptures() {
-        ArrayList<Square> queenMoves = getHorizontalLineWithExtra();
-        queenMoves.addAll(getVerticalLineWithExtra());
-        queenMoves.addAll(getDiagonalLinesWithExtra());
+    public HashMap<MovePair,ArrayList<MovePair>> getValidNextTurnCaptures() {
+        HashMap<MovePair,ArrayList<MovePair>> queenMoves = getHorizontalLineWithExtra();
+        queenMoves.putAll(getVerticalLineWithExtra());
+        queenMoves.putAll(getDiagonalLinesWithExtra());
         return queenMoves;
     }
 

@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class Rook extends Piece {
     public Rook(Square startingSquare, boolean isWhite) {
@@ -7,22 +8,22 @@ public class Rook extends Piece {
     }
 
     @Override
-    public ArrayList<Square> getValidMoves() {
-        ArrayList<Square> rookMoves = getHorizontalLine();
-        rookMoves.addAll(getVerticalLine());
+    public HashMap<MovePair,ArrayList<MovePair>> getValidMoves() {
+        HashMap<MovePair,ArrayList<MovePair>> rookMoves = getHorizontalLine();
+        rookMoves.putAll(getVerticalLine());
         return rookMoves;
     }
 
     @Override
-    public ArrayList<Square> getValidCaptures() {
-        ArrayList<Square> captures = getHorizontalCaptures();
-        captures.addAll(getVerticalCaptures());
+    public HashMap<MovePair,ArrayList<MovePair>> getValidCaptures() {
+        HashMap<MovePair,ArrayList<MovePair>> captures = getHorizontalCaptures();
+        captures.putAll(getVerticalCaptures());
         return captures;
     }
     @Override
-    public ArrayList<Square> getValidNextTurnCaptures() {
-        ArrayList<Square> rookMoves = getHorizontalLineWithExtra();
-        rookMoves.addAll(getVerticalLineWithExtra());
+    public HashMap<MovePair,ArrayList<MovePair>> getValidNextTurnCaptures() {
+        HashMap<MovePair,ArrayList<MovePair>> rookMoves = getHorizontalLineWithExtra();
+        rookMoves.putAll(getVerticalLineWithExtra());
         return rookMoves;
     }
 }

@@ -12,7 +12,7 @@ abstract public class Piece {
 
     public abstract HashMap<MovePair,ArrayList<MovePair>> getValidCaptures();
 
-    public abstract ArrayList<Square> getValidNextTurnCaptures();
+    public abstract HashMap<MovePair,ArrayList<MovePair>> getValidNextTurnCaptures();
 //        return new ArrayList<Square>(); // TODO: just use the movement methods but only the exact squares that would
 //                                        // break the loop~
 //    }
@@ -58,15 +58,19 @@ abstract public class Piece {
         }
         return squares;
     }
-    public ArrayList<Square> getHorizontalLineWithExtra() {
-        ArrayList<Square> squares = new ArrayList<Square>();
+    public HashMap<MovePair,ArrayList<MovePair>> getHorizontalLineWithExtra() {
+        HashMap<MovePair,ArrayList<MovePair>> squares = new HashMap<>();
         for (int i = currentlyOn.row - 1; i >= 0; i--) {
-            squares.add(ChessBoard.getSquare(i, currentlyOn.col));
+            ArrayList<MovePair> arrayList = new ArrayList<>();
+            arrayList.add(new MovePair(currentlyOn,ChessBoard.getSquare(i, currentlyOn.col)));
+            squares.put(new MovePair(currentlyOn,ChessBoard.getSquare(i, currentlyOn.col)),arrayList);
             if (ChessBoard.getSquareOccupied(i, currentlyOn.col))
                 break;
         }
         for (int i = currentlyOn.row + 1; i < 8; i++) {
-            squares.add(ChessBoard.getSquare(i, currentlyOn.col));
+            ArrayList<MovePair> arrayList = new ArrayList<>();
+            arrayList.add(new MovePair(currentlyOn, ChessBoard.getSquare(i, currentlyOn.col)));
+            squares.put(new MovePair(currentlyOn, ChessBoard.getSquare(i, currentlyOn.col)),arrayList);
             if (ChessBoard.getSquareOccupied(i, currentlyOn.col))
                 break;
         }
@@ -102,17 +106,21 @@ abstract public class Piece {
         }
         return squares;
     }
-    public ArrayList<Square> getVerticalLineWithExtra() {
-        ArrayList<Square> squares = new ArrayList<Square>();
+    public HashMap<MovePair,ArrayList<MovePair>> getVerticalLineWithExtra() {
+        HashMap<MovePair,ArrayList<MovePair>> squares = new HashMap<>();
         for (int i = currentlyOn.col - 1; i >= 0; i--) {
-            squares.add(ChessBoard.getSquare(currentlyOn.row, i));
+            ArrayList<MovePair> arrayList = new ArrayList<>();
+            arrayList.add(new MovePair(currentlyOn, ChessBoard.getSquare(currentlyOn.row, i)));
+            squares.put(new MovePair(currentlyOn, ChessBoard.getSquare(currentlyOn.row, i)),arrayList);
             if (ChessBoard.getSquareOccupied(currentlyOn.row, i)) {
                 //System.out.println(ChessBoard.getSquare(i, currentlyOn.x).getPiece());
                 break;
             }
         }
         for (int i = currentlyOn.col + 1; i < 8; i++) {
-            squares.add(ChessBoard.getSquare(currentlyOn.row, i));
+            ArrayList<MovePair> arrayList = new ArrayList<>();
+            arrayList.add(new MovePair(currentlyOn,ChessBoard.getSquare(currentlyOn.row, i)));
+            squares.put(new MovePair(currentlyOn,ChessBoard.getSquare(currentlyOn.row, i)), arrayList);
             if (ChessBoard.getSquareOccupied(currentlyOn.row, i)) {
                 //System.out.println(ChessBoard.getSquare(i, currentlyOn.x).getPiece());
                 break;
@@ -137,12 +145,12 @@ abstract public class Piece {
         moves.putAll(getLine(1, 1));
         return moves;
     }
-    public ArrayList<Square> getDiagonalLinesWithExtra() {
-        ArrayList<Square>moves = new ArrayList<>();
-        moves.addAll(getLineWithExtra(-1, -1));
-        moves.addAll(getLineWithExtra(-1, 1));
-        moves.addAll(getLineWithExtra(1, -1));
-        moves.addAll(getLineWithExtra(1, 1));
+    public HashMap<MovePair,ArrayList<MovePair>> getDiagonalLinesWithExtra() {
+        HashMap<MovePair,ArrayList<MovePair>> moves = new HashMap<>();
+        moves.putAll(getLineWithExtra(-1, -1));
+        moves.putAll(getLineWithExtra(-1, 1));
+        moves.putAll(getLineWithExtra(1, -1));
+        moves.putAll(getLineWithExtra(1, 1));
         return moves;
     }
 
@@ -174,13 +182,15 @@ abstract public class Piece {
         }
         return moves;
     }
-    private ArrayList<Square> getLineWithExtra(int dx, int dy) {
-        ArrayList<Square> moves = new ArrayList<Square>();
+    private HashMap<MovePair,ArrayList<MovePair>> getLineWithExtra(int dx, int dy) {
+        HashMap<MovePair,ArrayList<MovePair>> moves = new HashMap<>();
         int x = currentlyOn.row + dx;
         int y = currentlyOn.col + dy;
         while (x >= 0 && x < 8 && y >= 0 && y < 8) {
             Square square = ChessBoard.getSquare(x, y);
-            moves.add(square);
+            ArrayList<MovePair> arrayList = new ArrayList<>();
+            arrayList.add(new MovePair(currentlyOn, square));
+            moves.put(new MovePair(currentlyOn, square), arrayList);
             if (square.getOccupied()) {
                 break;
             }
