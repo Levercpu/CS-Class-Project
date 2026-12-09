@@ -183,10 +183,10 @@ public class ChessBoard {
             return false;
         }
 
-        ArrayList<MovePair> move = moves.get(
+        MovePair move = new ArrayList<>(moves.keySet()).get(
                 // goofy ahh line, this just picks a random move
                 java.util.concurrent.ThreadLocalRandom.current().nextInt(moves.size()));
-        return attemptMove(move.toArray(move.toArray(new MovePair[0])));
+        return attemptMove(moves.get(move).toArray(new MovePair[moves.get(move).toArray().length]));
     }
 
     public static boolean[][] getVisibleSquares(boolean isWhite) {
@@ -231,10 +231,10 @@ public class ChessBoard {
         if (moves.isEmpty()) {
             return makeRandomMove(isWhite);
         } else {
-            ArrayList<MovePair> move = moves.get(
+            MovePair move = new ArrayList<>(moves.keySet()).get(
                     // goofy line, this just picks a random move
                     java.util.concurrent.ThreadLocalRandom.current().nextInt(moves.size()));
-            return attemptMove(move.toArray(new MovePair[0]));
+            return attemptMove(moves.get(move).toArray(new MovePair[moves.get(move).toArray().length]));
         }
     }
 
