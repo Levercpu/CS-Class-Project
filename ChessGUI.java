@@ -73,10 +73,11 @@ public class ChessGUI extends JFrame {
                             ChessBoard.updateMoveSet();
                             if (!playerMoved.get()) {
                                 System.out.println("Clicked square: " + clickedSquare.row + ", " + clickedSquare.col);
+                                boolean white = clickedSquare.getPiece().isWhite;
                                 playerMoved.set(ChessBoard.attemptMove(ChessBoard.getMoves(new MovePair(clickedSquare,
                                         ChessBoard.getSquare(finalRow, finalCol))).toArray(MovePair[]::new)));
-                                boolean white = ChessBoard.getSquare(finalRow, finalCol).getPiece().isWhite;
-                                if ((white && finalRow == 0) || (!white && finalRow == 7) && ChessBoard.getSquare(finalRow, finalCol).getPiece() instanceof Pawn && !promoting) {
+
+                                if (((white && finalRow == 0) || (!white && finalRow == 7)) && ChessBoard.getSquare(finalRow, finalCol).getPiece() instanceof Pawn && !promoting) {
                                     promoting = true;
                                     promotingCol = finalCol;
                                     promotingWhite = white;
@@ -109,6 +110,7 @@ public class ChessGUI extends JFrame {
                             }
                             if (playerMoved.get() && !promoting) {
                                 board.computerMove(false, board.getLevel());
+                                playerMoved.set(false);
                             }
                             if (ChessGame.fogOfWar) {
                                 createFog(ChessBoard.getVisibleSquares(true));

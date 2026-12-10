@@ -269,6 +269,22 @@ public class ChessBoard {
     }
 
     public static boolean attemptMove(MovePair ... moves) {
+        for (Square[] row: chessBoard) {
+            for (Square s : row) {
+                if (s.getOccupied()) {
+                    System.out.print(s.getPiece().getType() + ((s.getPiece().isWhite ? "w" : "b")));
+                    if (s.getPiece().isWhite != moves[0].from.getPiece().isWhite) {
+                        s.getPiece().justMadeFirstMove = false;
+                    }
+                } else {
+                    System.out.print("XX");
+                }
+                System.out.print(" ");
+            }
+            System.out.println();
+            System.out.println();
+            System.out.println();
+        }
         boolean gameOver = false;
         System.out.println("Length:" + moves.length);
         if (moves.length == 0) {
@@ -331,7 +347,21 @@ public class ChessBoard {
 
         if (gameOver) {
                 ChessGame.getGUI().gameEnd(!whiteTurnToMove);
-            }return true;
+            }
+        for (Square[] row: chessBoard) {
+            for (Square s : row) {
+                if (s.getOccupied())
+                    System.out.print(s.getPiece().getType() + ((s.getPiece().isWhite ? "w" : "b")));
+                else {
+                    System.out.print("XX");
+                }
+                System.out.print(" ");
+            }
+            System.out.println();
+            System.out.println();
+            System.out.println();
+        }
+        return true;
 
     }
 
@@ -478,9 +508,37 @@ public class ChessBoard {
         try {
             String bestMove = ChessGame.engine.getBestMove(fen, engineLevel);
             System.out.println(getSquare(bestMove.charAt(0) - 'a', (bestMove.charAt(1) - 'a' + '0')).getPiece());
-            attemptMove(new MovePair(
+            updateMoveSet();
+            attemptMove(ChessBoard.getMoves(new MovePair(
                     getSquare((8 - (bestMove.charAt(1) - '0')), (bestMove.charAt(0) - 'a')),
-                    getSquare(8 - (bestMove.charAt(3) - '0'), (bestMove.charAt(2) - 'a'))));
+                    getSquare(8 - (bestMove.charAt(3) - '0'), (bestMove.charAt(2) - 'a')))).toArray(MovePair[]::new));
+            if (bestMove.length() > 4) {
+                Piece piece;
+                String type;
+                switch (bestMove.charAt(4)) {
+                    case 'q':
+                        piece = new Queen(getSquare(8 - (bestMove.charAt(3) - '0'), (bestMove.charAt(2) - 'a')),isWhite);
+                        type = "queen";
+                        break;
+                    case 'r':
+                        piece = new Rook(getSquare(8 - (bestMove.charAt(3) - '0'), (bestMove.charAt(2) - 'a')), isWhite);
+                        type = "rook";
+                        break;
+                    case 'b':
+                        piece = new Bishop(getSquare(8 - (bestMove.charAt(3) - '0'), (bestMove.charAt(2) - 'a')), isWhite);
+                        type = "bishop";
+                        break;
+                    case 'n':
+                        piece = new Knight(getSquare(8 - (bestMove.charAt(3) - '0'), (bestMove.charAt(2) - 'a')), isWhite);
+                        type = "knight";
+                        break;
+                    default:
+                        throw new IllegalArgumentException("Unknown piece type");
+                }
+                promotePawn(getSquare(8 - (bestMove.charAt(3) - '0'), (bestMove.charAt(2) - 'a')),piece);
+                ChessGame.getGUI().getButton(8 - (bestMove.charAt(3) - '0'),(bestMove.charAt(2) - 'a')).setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + (isWhite ? "white" : "black") + type + ".png")).getImage()
+                        .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }

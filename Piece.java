@@ -5,6 +5,7 @@ abstract public class Piece {
     Square currentlyOn;
     boolean isWhite;
     boolean hasMoved;
+    boolean justMadeFirstMove;
     public Square[] validMoves;
     public String type;
 
@@ -23,6 +24,7 @@ abstract public class Piece {
         this.isWhite = isWhite;
         startingSquare.setPiece(this);
         hasMoved = false;
+        justMadeFirstMove = false;
     }
 
     public void moveTo(Square other) {
@@ -35,10 +37,16 @@ abstract public class Piece {
         if (other.getOccupied()) {
             other.getPiece().currentlyOn = null;
         }
+        if (!justMadeFirstMove && !hasMoved) {
+            justMadeFirstMove = true;
+        } else if (justMadeFirstMove) {
+            justMadeFirstMove = false;
+        }
         currentlyOn.setPiece(null);
         currentlyOn = other;
         other.setPiece(this);
         hasMoved = true;
+
     }
 
     public HashMap<MovePair,ArrayList<MovePair>> getHorizontalLine() {
