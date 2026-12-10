@@ -19,7 +19,7 @@ public class King extends Piece {
             int row = isWhite ? 7 : 0;
             Square rook1 = ChessBoard.getSquare(row, 0);
             Square rook2 = ChessBoard.getSquare(row, 7);
-            if (!rook1.getPiece().hasMoved) {
+            if (rook1.getPiece()!=null && rook1.getPiece() instanceof Rook && !rook1.getPiece().hasMoved) {
                 boolean canCastle = true;
                 List<Square> debug = rook1.getPiece().getVerticalLineWithExtra().keySet().stream().map(m->m.to).toList();
                 for (Square s: debug) {
@@ -34,7 +34,7 @@ public class King extends Piece {
                     kingMoves.put(new MovePair(currentlyOn,ChessBoard.getSquare(row,2)),moves);
                 }
             }
-            if (!rook2.getPiece().hasMoved) {
+            if (rook2.getPiece()!=null && rook2.getPiece() instanceof Rook &&!rook2.getPiece().hasMoved) {
                 boolean canCastle = true;
                 for (Square s: rook2.getPiece().getVerticalLineWithExtra().keySet().stream().map(m->m.to).toList()) {
                     if (ChessBoard.isAttackedOrWillBe(s,isWhite) || (s.getOccupied() && !(s.getPiece() instanceof King))) {

@@ -28,6 +28,7 @@ public class ChessBoard {
             for (Square square: row) {
                 if (square.getOccupied()) {
                     possibleMoves.putAll(square.getPiece().getValidMoves());
+                    possibleMoves.putAll(square.getPiece().getValidCaptures());
                 }
             }
         }
@@ -269,6 +270,10 @@ public class ChessBoard {
 
     public static boolean attemptMove(MovePair ... moves) {
         boolean gameOver = false;
+        System.out.println("Length:" + moves.length);
+        if (moves.length == 0) {
+            return false;
+        }
         for (MovePair pair: moves) {
             Square from = pair.from;
             Square to = pair.to;
@@ -328,6 +333,12 @@ public class ChessBoard {
                 ChessGame.getGUI().gameEnd(!whiteTurnToMove);
             }return true;
 
+    }
+
+    public static void promotePawn(Square on, Piece to) {
+        on.getPiece().currentlyOn=null;
+        on.setPiece(to);
+        on.getPiece().currentlyOn=on;
     }
 
     public void populateBoard() {

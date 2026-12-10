@@ -12,6 +12,9 @@ public class ChessGUI extends JFrame {
     private static JButton[][] buttons = new JButton[8][8];
     private static Square clickedSquare = null;
     private static final Icon BLANK = new ImageIcon(new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB));
+    private boolean promoting =false;
+    private int promotingCol;
+    private boolean promotingWhite;
 
     public ChessGUI(ChessBoard board) {
 
@@ -53,40 +56,88 @@ public class ChessGUI extends JFrame {
                 int finalRow = row;
                 int finalCol = col;
                 square.addActionListener(e -> {
-                    if (clickedSquare==null) {
-                        clickedSquare = ChessBoard.getSquare(finalRow, finalCol);
-                        if (clickedSquare.getOccupied()&& clickedSquare.getPiece().isWhite) {
-                            playSound("src/sfx/generic.wav");
-                            for (Square validCapture : clickedSquare.getPiece().getValidCaptures().keySet().stream().map(m -> m.to).toList()) {
-                                buttons[validCapture.row][validCapture.col].setBackground(Color.RED);
-                            }
-                            for (Square validMoves : clickedSquare.getPiece().getValidMoves().keySet().stream().map(m -> m.to).toList()) {
-                                buttons[validMoves.row][validMoves.col].setBackground(new Color(0, 0, 125));
-                            }
-                        }
-                    } else {
-                        ChessBoard.updateMoveSet();
-                        System.out.println("Clicked square: " + clickedSquare.row + ", " + clickedSquare.col);
-                        boolean playerMoved = ChessBoard.attemptMove(ChessBoard.getMoves(new MovePair(clickedSquare,
-                                ChessBoard.getSquare(finalRow, finalCol))).toArray(MovePair[]::new));
-                        clickedSquare = null;
-                        for (int row2 = 0; row2 < 8; row2++) {
-                            for (int col2 = 0; col2 < 8; col2++) {
-                                if ((row2 + col2) % 2 == 1) {
-                                    buttons[row2][col2].setBackground(new Color(125, 148, 93));
-                                } else {
-                                    buttons[row2][col2].setBackground(new Color(238, 238, 213));
+                    if (!promoting) {
+                        if (clickedSquare == null) {
+                            clickedSquare = ChessBoard.getSquare(finalRow, finalCol);
+                            if (clickedSquare.getOccupied() && clickedSquare.getPiece().isWhite) {
+                                playSound("src/sfx/generic.wav");
+                                for (Square validCapture : clickedSquare.getPiece().getValidCaptures().keySet().stream().map(m -> m.to).toList()) {
+                                    buttons[validCapture.row][validCapture.col].setBackground(Color.RED);
+                                }
+                                for (Square validMoves : clickedSquare.getPiece().getValidMoves().keySet().stream().map(m -> m.to).toList()) {
+                                    buttons[validMoves.row][validMoves.col].setBackground(new Color(0, 0, 125));
                                 }
                             }
-                        }
+                        } else {
+                            ChessBoard.updateMoveSet();
+                            System.out.println("Clicked square: " + clickedSquare.row + ", " + clickedSquare.col);
+                            boolean playerMoved = ChessBoard.attemptMove(ChessBoard.getMoves(new MovePair(clickedSquare,
+                                    ChessBoard.getSquare(finalRow, finalCol))).toArray(MovePair[]::new));
+                            boolean white = ChessBoard.getSquare(finalRow, finalCol).getPiece().isWhite;
+                            if ((white && finalRow == 0) || (!white && finalRow == 7) && ChessBoard.getSquare(finalRow, finalCol).getPiece() instanceof Pawn && !promoting) {
+                                promoting = true;
+                                promotingCol = finalCol;
+                                promotingWhite = white;
+//                                buttons[finalRow][finalCol].setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + white + "queen" + ".png")).getImage()
+//                                        .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
+//                                buttons[finalRow + (white ? 1 : -1)][finalCol].setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + white + "knight" + ".png")).getImage()
+//                                        .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
+//                                buttons[finalRow + (white ? 2 : -2)][finalCol].setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + white + "rook" + ".png")).getImage()
+//                                        .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
+//                                buttons[finalRow + (white ? 3 : -3)][finalCol].setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + white + "bishop" + ".png")).getImage()
+//                                        .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
+                                buttons[finalRow][finalCol].setBackground(Color.RED);
+                                buttons[finalRow + (white ? 1 : -1)][finalCol].setBackground(Color.RED);
+                                buttons[finalRow + (white ? 2 : -2)][finalCol].setBackground(Color.RED);
+                                buttons[finalRow + (white ? 3 : -3)][finalCol].setBackground(Color.RED);
+                            }
+                            clickedSquare = null;
+                            if (!promoting) {
+                                for (int row2 = 0; row2 < 8; row2++) {
+                                    for (int col2 = 0; col2 < 8; col2++) {
+                                        if ((row2 + col2) % 2 == 1) {
+                                            buttons[row2][col2].setBackground(new Color(125, 148, 93));
+                                        } else {
+                                            buttons[row2][col2].setBackground(new Color(238, 238, 213));
+                                        }
+                                    }
+                                }
+                            }
 
-                    if (playerMoved) {
-                            board.computerMove(false, board.getLevel());
-                        }
-                        if (ChessGame.fogOfWar) {
-                            createFog(ChessBoard.getVisibleSquares(true));
-                        }
+                            if (playerMoved && !promoting) {
+                                board.computerMove(false, board.getLevel());
+                            }
+                            if (ChessGame.fogOfWar) {
+                                createFog(ChessBoard.getVisibleSquares(true));
+                            }
 
+                        }
+                    } else {
+                        if (finalRow == (promotingWhite ? 0 : 7) && finalCol == promotingCol) {
+                            ChessBoard.promotePawn(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol),
+                                    new Queen(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol), promotingWhite));
+                            buttons[(promotingWhite ? 0 : 7)][promotingCol].setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + promotingWhite + "queen" + ".png")).getImage()
+                                        .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
+                            promoting = false;
+                        } else if (finalRow == (promotingWhite ? 1 : 6) && finalCol == promotingCol) {
+                            ChessBoard.promotePawn(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol),
+                                    new Knight(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol), promotingWhite));
+                            buttons[(promotingWhite ? 0 : 7)][promotingCol].setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + promotingWhite + "knight" + ".png")).getImage()
+                                    .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
+                            promoting = false;
+                        } else if (finalRow == (promotingWhite ? 2 : 5) && finalCol == promotingCol) {
+                            ChessBoard.promotePawn(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol),
+                                    new Rook(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol), promotingWhite));
+                            buttons[(promotingWhite ? 0 : 7)][promotingCol].setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + promotingWhite + "rook" + ".png")).getImage()
+                                    .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
+                            promoting = false;
+                        } else if (finalRow == (promotingWhite ? 3 : 4) && finalCol == promotingCol) {
+                            ChessBoard.promotePawn(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol),
+                                    new Bishop(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol), promotingWhite));
+                            buttons[(promotingWhite ? 0 : 7)][promotingCol].setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + promotingWhite + "bishop" + ".png")).getImage()
+                                    .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
+                            promoting = false;
+                        }
                     }
                 });
                 buttons[row][col] = square;
