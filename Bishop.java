@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class Bishop extends Piece{
     public Bishop(Square startingSquare, boolean isWhite) {
@@ -6,19 +7,18 @@ public class Bishop extends Piece{
         type = "B";
     }
     @Override
-    public ArrayList<Square> getValidMoves() {
-        ArrayList<Square> bishopMoves = getDiagonalLines();
-        return bishopMoves;
+    public HashMap<MovePair,ArrayList<MovePair>> getValidMoves() {
+        return getDiagonalLines();
     }
     
     @Override
 
 
-    public ArrayList<Square> getValidCaptures() {
+    public HashMap<MovePair, ArrayList<MovePair>> getValidCaptures() {
         return getDiagonalCaptures();
     }
     @Override
-    public ArrayList<Square> getValidNextTurnCaptures() {
+    public HashMap<MovePair,ArrayList<MovePair>> getValidNextTurnCaptures() {
         return getDiagonalLinesWithExtra();
     }
 }

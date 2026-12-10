@@ -5,12 +5,16 @@ import java.util.List;
 import java.util.Random;
 import javax.swing.*;
 
+import java.awt.*;
+import java.util.HashMap;
+
 public class ChessBoard {
 
     private static Square[][] chessBoard = new Square[8][8];
     private Square[][] empty = new Square[8][8];
     private int level;
     private static boolean whiteTurnToMove = true;
+    private static HashMap<MovePair, ArrayList<MovePair>> possibleMoves = new HashMap<>();
     static {
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
@@ -18,9 +22,26 @@ public class ChessBoard {
             }
         }
     }
-
-    public static boolean isValidSquareCoords(int row, int col, boolean wantOccupied, boolean okayIfAttacked,
-            boolean isWhite) {
+    public static void updateMoveSet() {
+        possibleMoves.clear();
+        for (Square[] row: chessBoard) {
+            for (Square square: row) {
+                if (square.getOccupied()) {
+                    possibleMoves.putAll(square.getPiece().getValidMoves());
+                    possibleMoves.putAll(square.getPiece().getValidCaptures());
+                }
+            }
+        }
+    }
+    public static ArrayList<MovePair> getMoves(MovePair movePair) {
+        for (MovePair pair: possibleMoves.keySet()) {
+            if (pair.equals(movePair)) {
+                return possibleMoves.get(pair);
+            }
+        }
+        return new ArrayList<>();
+    }
+    public static boolean isValidSquareCoords(int row, int col, boolean wantOccupied, boolean okayIfAttacked, boolean isWhite) {
         return row <= 7 && row >= 0 && col <= 7 && col >= 0 && getSquareOccupied(row, col) == wantOccupied
                 && (!wantOccupied || isWhite != getSquare(row, col).getPiece().isWhite)
                 && (okayIfAttacked || !isAttackedOrWillBe(getSquare(row, col), isWhite));
@@ -31,16 +52,22 @@ public class ChessBoard {
         return isValidSquareCoords(square.row, square.col, wantOccupied, okayIfAttacked, isWhite);
     }
 
-    public static void addIfValid(ArrayList<Square> list, int row, int col, boolean wantOccupied,
+    public static void addIfValid(HashMap<MovePair, ArrayList<MovePair>> list, Square currentlyOn, int row, int col, boolean wantOccupied,
             boolean okayIfAttacked, boolean isWhite) {
-        if (isValidSquareCoords(row, col, wantOccupied, okayIfAttacked, isWhite))
-            list.add(ChessBoard.getSquare(row, col));
+        if (isValidSquareCoords(row, col, wantOccupied, okayIfAttacked, isWhite)) {
+            ArrayList<MovePair> arrayList = new ArrayList<>();
+            arrayList.add(new MovePair(currentlyOn, ChessBoard.getSquare(row,col)));
+            list.put(new MovePair(currentlyOn, ChessBoard.getSquare(row, col)),arrayList);
+        }
     }
 
-    public static void addIfValid(ArrayList<Square> list, Square square, boolean wantOccupied, boolean okayIfAttacked,
+    public static void addIfValid(HashMap<MovePair, ArrayList<MovePair>> list, Square currentlyOn, Square square, boolean wantOccupied, boolean okayIfAttacked,
             boolean isWhite) {
-        if (isValidSquareCoords(square, wantOccupied, okayIfAttacked, isWhite))
-            list.add(square);
+        if (isValidSquareCoords(square, wantOccupied, okayIfAttacked, isWhite)) {
+            ArrayList<MovePair> arrayList = new ArrayList<>();
+            arrayList.add(new MovePair(currentlyOn, square));
+            list.put(new MovePair(currentlyOn, square), arrayList);
+        }
     }
 
     public static boolean getSquareOccupied(int row, int col) {
@@ -61,7 +88,7 @@ public class ChessBoard {
                 if (!sq.equals(square)) {
                     if (sq.getOccupied()) {
                         Piece p = sq.getPiece();
-                        if (p.isWhite != whitePlayer && p.getValidCaptures().contains(square)) {
+                        if (p.isWhite != whitePlayer && p.getValidCaptures().containsKey(new MovePair(p.currentlyOn,square))) {
                             return true;
                         }
                     }
@@ -86,7 +113,7 @@ public class ChessBoard {
                                 if (Math.abs(sq.row - square.row) <= 1 && Math.abs(sq.col - square.col) <= 1)
                                     return true;
                             } else {
-                                if (p.getValidNextTurnCaptures().contains(square)) {
+                                if (p.getValidNextTurnCaptures().keySet().stream().map(m->m.to).toList().contains(square)) {
                                     return true;
                                 }
                             }
@@ -141,20 +168,15 @@ public class ChessBoard {
             return false;
         }
 
-        ArrayList<Square[]> moves = new ArrayList<>();
+        HashMap<MovePair,ArrayList<MovePair>> moves = new HashMap<>();
 
         for (Square[] row : chessBoard) {
             for (Square from : row) {
                 if (!from.getOccupied() || from.getPiece().isWhite != isWhite) {
                     continue;
                 }
-
-                for (Square to : from.getPiece().getValidMoves()) {
-                    moves.add(new Square[] { from, to });
-                }
-                for (Square to : from.getPiece().getValidCaptures()) {
-                    moves.add(new Square[] { from, to });
-                }
+                moves.putAll(from.getPiece().getValidMoves());
+                moves.putAll(from.getPiece().getValidCaptures());
             }
         }
 
@@ -162,10 +184,10 @@ public class ChessBoard {
             return false;
         }
 
-        Square[] move = moves.get(
+        MovePair move = new ArrayList<>(moves.keySet()).get(
                 // goofy ahh line, this just picks a random move
                 java.util.concurrent.ThreadLocalRandom.current().nextInt(moves.size()));
-        return attemptMove(move[0], move[1]);
+        return attemptMove(moves.get(move).toArray(new MovePair[moves.get(move).toArray().length]));
     }
 
     public static boolean[][] getVisibleSquares(boolean isWhite) {
@@ -178,11 +200,11 @@ public class ChessBoard {
                 if (piece != null && piece.isWhite == isWhite) {
                     visible[row][col] = true;
 
-                    for (Square square : piece.getValidMoves()) {
-                        visible[square.row][square.col] = true;
+                    for (MovePair square : piece.getValidMoves().keySet()) {
+                        visible[square.to.row][square.to.col] = true;
                     }
-                    for (Square square : piece.getValidCaptures()) {
-                        visible[square.row][square.col] = true;
+                    for (MovePair square : piece.getValidCaptures().keySet()) {
+                        visible[square.to.row][square.to.col] = true;
                     }
                 }
             }
@@ -196,26 +218,24 @@ public class ChessBoard {
             return false;
         }
 
-        ArrayList<Square[]> moves = new ArrayList<>();
+        HashMap<MovePair, ArrayList<MovePair>> moves = new HashMap<>();
 
         for (Square[] row : chessBoard) {
             for (Square from : row) {
                 if (!from.getOccupied() || from.getPiece().isWhite != isWhite) {
                     continue;
                 }
-                for (Square to : from.getPiece().getValidCaptures()) {
-                    moves.add(new Square[] { from, to });
-                }
+                moves.putAll(from.getPiece().getValidCaptures());
             }
         }
 
         if (moves.isEmpty()) {
             return makeRandomMove(isWhite);
         } else {
-            Square[] move = moves.get(
+            MovePair move = new ArrayList<>(moves.keySet()).get(
                     // goofy line, this just picks a random move
                     java.util.concurrent.ThreadLocalRandom.current().nextInt(moves.size()));
-            return attemptMove(move[0], move[1]);
+            return attemptMove(moves.get(move).toArray(new MovePair[moves.get(move).toArray().length]));
         }
     }
 
@@ -236,9 +256,9 @@ public class ChessBoard {
         if (kingSquare == null) {
             return false;
         }
-        ArrayList<Square> remainingMoves = kingSquare.getPiece().getValidMoves();
+        HashMap<MovePair,ArrayList<MovePair>> remainingMoves = kingSquare.getPiece().getValidMoves();
         for (int i = remainingMoves.size() - 1; i >= 0; i--) {
-            if (isAttacked(remainingMoves.get(i), whitePlayer)) {
+            if (isAttacked(remainingMoves.get(i).getFirst().to, whitePlayer)) {
                 remainingMoves.remove(i);
             }
         }
@@ -248,23 +268,54 @@ public class ChessBoard {
         return false;
     }
 
-    public static boolean attemptMove(Square from, Square to) {
-        System.out.println(
-                "Attempting move from (" + from.row + ", " + from.col + ") to (" + to.row + ", " + to.col + ")");
+    public static boolean attemptMove(MovePair ... moves) {
+        for (Square[] row: chessBoard) {
+            for (Square s : row) {
+                if (s.getOccupied()) {
+                    System.out.print(s.getPiece().getType() + ((s.getPiece().isWhite ? "w" : "b")));
+                    if (s.getPiece().isWhite != moves[0].from.getPiece().isWhite) {
+                        s.getPiece().justMadeFirstMove = false;
+                    }
+                } else {
+                    System.out.print("XX");
+                }
+                System.out.print(" ");
+            }
+            System.out.println();
+            System.out.println();
+            System.out.println();
+        }
         boolean gameOver = false;
-        if (from == null || to == null || from.getPiece() == null || from.getPiece().isWhite != whiteTurnToMove) {
-            System.out.println(from.getOccupied());
+        System.out.println("Length:" + moves.length);
+        if (moves.length == 0) {
             return false;
         }
-        Piece piece = from.getPiece();
-        if ((to.getOccupied() && to.getPiece().isWhite == piece.isWhite)) {
-            return false;
+        for (MovePair pair: moves) {
+            Square from = pair.from;
+            Square to = pair.to;
+            System.out.println(
+                "Attempting move from (" + from.row + ", " + from.col + ") to (" + to.row + ", " + to.col + ")");
+            if (from == null || to == null || from.getPiece() == null || from.getPiece().isWhite != whiteTurnToMove) {
+                System.out.println(from.getOccupied());
+                return false;
+            }
+            Piece piece = from.getPiece();
+            if ((to.getOccupied() && to.getPiece().isWhite == piece.isWhite)) {
+                return false;
+            }
+
+            System.out.println("Valid moves: " + piece.getValidMoves());
+            for (MovePair m : piece.getValidMoves().keySet()) {
+                System.out.println("Move: " + m.to.col + ", " + m.to.row);
+            }
+
+            if (!piece.getValidMoves().values().stream().anyMatch(list -> list != null && list.contains(pair)) && !piece.getValidCaptures().values().stream().anyMatch(list -> list != null && list.contains(pair)))
+                return false;
         }
-        System.out.println("Valid moves: " + piece.getValidMoves());
-        for (Square sq : piece.getValidMoves()) {
-            System.out.println("Move: " + sq.col + ", " + sq.row);
-        }
-        if (piece.getValidMoves().contains(to) || piece.getValidCaptures().contains(to)) {
+        for (MovePair pair: moves) {
+            Square from = pair.from;
+            Square to = pair.to;
+            Piece piece = from.getPiece();
             System.out.println("check 3");
             ChessGame.getGUI().getButton(piece.currentlyOn.row, piece.currentlyOn.col).setIcon(null);
             if (to.getOccupied()) {
@@ -290,16 +341,34 @@ public class ChessBoard {
             ChessGame.getGUI().getButton(piece.currentlyOn.row, piece.currentlyOn.col)
                     .setIcon(new ImageIcon(icon.getImage().getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
 
-            whiteTurnToMove = !whiteTurnToMove;
-            if (gameOver) {
+
+        }
+        whiteTurnToMove = !whiteTurnToMove;
+
+        if (gameOver) {
                 ChessGame.getGUI().gameEnd(!whiteTurnToMove);
             }
-
-            return true;
-            // TODO: change the above so that it accounts for pawn movement rules
+        for (Square[] row: chessBoard) {
+            for (Square s : row) {
+                if (s.getOccupied())
+                    System.out.print(s.getPiece().getType() + ((s.getPiece().isWhite ? "w" : "b")));
+                else {
+                    System.out.print("XX");
+                }
+                System.out.print(" ");
+            }
+            System.out.println();
+            System.out.println();
+            System.out.println();
         }
-        return false;
+        return true;
 
+    }
+
+    public static void promotePawn(Square on, Piece to) {
+        on.getPiece().currentlyOn=null;
+        on.setPiece(to);
+        on.getPiece().currentlyOn=on;
     }
 
     public void populateBoard() {
@@ -439,9 +508,37 @@ public class ChessBoard {
         try {
             String bestMove = ChessGame.engine.getBestMove(fen, engineLevel);
             System.out.println(getSquare(bestMove.charAt(0) - 'a', (bestMove.charAt(1) - 'a' + '0')).getPiece());
-            attemptMove(
+            updateMoveSet();
+            attemptMove(ChessBoard.getMoves(new MovePair(
                     getSquare((8 - (bestMove.charAt(1) - '0')), (bestMove.charAt(0) - 'a')),
-                    getSquare(8 - (bestMove.charAt(3) - '0'), (bestMove.charAt(2) - 'a')));
+                    getSquare(8 - (bestMove.charAt(3) - '0'), (bestMove.charAt(2) - 'a')))).toArray(MovePair[]::new));
+            if (bestMove.length() > 4) {
+                Piece piece;
+                String type;
+                switch (bestMove.charAt(4)) {
+                    case 'q':
+                        piece = new Queen(getSquare(8 - (bestMove.charAt(3) - '0'), (bestMove.charAt(2) - 'a')),isWhite);
+                        type = "queen";
+                        break;
+                    case 'r':
+                        piece = new Rook(getSquare(8 - (bestMove.charAt(3) - '0'), (bestMove.charAt(2) - 'a')), isWhite);
+                        type = "rook";
+                        break;
+                    case 'b':
+                        piece = new Bishop(getSquare(8 - (bestMove.charAt(3) - '0'), (bestMove.charAt(2) - 'a')), isWhite);
+                        type = "bishop";
+                        break;
+                    case 'n':
+                        piece = new Knight(getSquare(8 - (bestMove.charAt(3) - '0'), (bestMove.charAt(2) - 'a')), isWhite);
+                        type = "knight";
+                        break;
+                    default:
+                        throw new IllegalArgumentException("Unknown piece type");
+                }
+                promotePawn(getSquare(8 - (bestMove.charAt(3) - '0'), (bestMove.charAt(2) - 'a')),piece);
+                ChessGame.getGUI().getButton(8 - (bestMove.charAt(3) - '0'),(bestMove.charAt(2) - 'a')).setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + (isWhite ? "white" : "black") + type + ".png")).getImage()
+                        .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }
