@@ -1,3 +1,5 @@
+import java.util.Objects;
+
 public class MovePair {
     public Square from;
     public Square to;
@@ -21,7 +23,7 @@ public class MovePair {
     }
     @Override
     public int hashCode() {
-        return 27 * System.identityHashCode(from) + 29 * System.identityHashCode(to);
+        return Objects.hash(from, to);
     }
 
 }
