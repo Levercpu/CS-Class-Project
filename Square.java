@@ -11,6 +11,20 @@ public class Square {
         this.col = col;
         occupied = false;
     }
+    public Square(int row, int col, boolean occupied, Piece currentPiece) {
+        this.row = row;
+        this.col = col;
+        this.occupied = occupied;
+        if (currentPiece != null) {
+            this.currentPiece = currentPiece.copyPiece(this);
+        }
+        else {
+            this.currentPiece = null;
+        }
+    }
+    public Square copySquare() {
+        return new Square(row, col, occupied, currentPiece);
+    }
     public Piece getPiece() {
         return currentPiece;
     }

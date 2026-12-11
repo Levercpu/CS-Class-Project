@@ -8,6 +8,11 @@ public class King extends Piece {
         type = "K";
     }
 
+    @Override
+    public Piece copyPiece(Square sq) {
+        return new King(sq, isWhite);
+    }
+
     public HashMap<MovePair,ArrayList<MovePair>> getValidMoves() {
         HashMap<MovePair,ArrayList<MovePair>> kingMoves = new HashMap<>();
         for (int rowDelta = currentlyOn.row > 0 ? -1 : 0; rowDelta <= (currentlyOn.row < 7 ? 1 : 0); rowDelta++) {
@@ -71,6 +76,17 @@ public class King extends Piece {
                 ChessBoard.addIfValid(kingMoves,currentlyOn,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, false, true, isWhite);
                 ChessBoard.addIfValid(kingMoves,currentlyOn,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, true, true, isWhite);
                 ChessBoard.addIfValid(kingMoves,currentlyOn,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, true, true, !isWhite);
+            }
+        }
+        return kingMoves;
+    }
+
+    @Override
+    public HashMap<MovePair, ArrayList<MovePair>> getAttacksPinned(Square[][] board) {
+        HashMap<MovePair,ArrayList<MovePair>> kingMoves = new HashMap<>();
+        for (int rowDelta = -1; rowDelta <= 1; rowDelta++) {
+            for (int colDelta = -1; colDelta <= 1; colDelta++) {
+                ChessBoard.addRegardless(kingMoves,currentlyOn,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, true, false, isWhite, board);
             }
         }
         return kingMoves;

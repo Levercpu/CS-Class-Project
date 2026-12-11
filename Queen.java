@@ -8,6 +8,11 @@ public class Queen extends Piece {
     }
 
     @Override
+    public Piece copyPiece(Square sq) {
+        return new Queen(sq, isWhite);
+    }
+
+    @Override
     public HashMap<MovePair,ArrayList<MovePair>> getValidMoves() {
         HashMap<MovePair,ArrayList<MovePair>> queenMoves = getHorizontalLine();
         queenMoves.putAll(getVerticalLine());
@@ -27,6 +32,14 @@ public class Queen extends Piece {
         HashMap<MovePair,ArrayList<MovePair>> queenMoves = getHorizontalLineWithExtra();
         queenMoves.putAll(getVerticalLineWithExtra());
         queenMoves.putAll(getDiagonalLinesWithExtra());
+        return queenMoves;
+    }
+
+    @Override
+    public HashMap<MovePair, ArrayList<MovePair>> getAttacksPinned(Square[][] board) {
+        HashMap<MovePair,ArrayList<MovePair>> queenMoves = getHorizontalCapturesPinned(board);
+        queenMoves.putAll(getVerticalCapturesPinned(board));
+        queenMoves.putAll(getDiagonalCapturesPinned(board));
         return queenMoves;
     }
 

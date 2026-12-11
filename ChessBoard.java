@@ -36,6 +36,7 @@ class PositionSnapshot {
 public class ChessBoard {
 
     private static Square[][] chessBoard = new Square[8][8];
+    public static Square[][] getBoard = chessBoard;
     private Square[][] empty = new Square[8][8];
     private int level;
     private static boolean whiteTurnToMove = true;
@@ -71,8 +72,7 @@ public class ChessBoard {
     }
     public static boolean isValidSquareCoords(int row, int col, boolean wantOccupied, boolean okayIfAttacked, boolean isWhite) {
         return row <= 7 && row >= 0 && col <= 7 && col >= 0 && getSquareOccupied(row, col) == wantOccupied
-                && (!wantOccupied || isWhite != getSquare(row, col).getPiece().isWhite)
-                && (okayIfAttacked || !isAttackedOrWillBe(getSquare(row, col), isWhite));
+                && (!wantOccupied || isWhite != getSquare(row, col).getPiece().isWhite);
     }
 
     public static boolean isValidSquareCoords(Square square, boolean wantOccupied, boolean okayIfAttacked,
@@ -82,13 +82,22 @@ public class ChessBoard {
 
     public static void addIfValid(HashMap<MovePair, ArrayList<MovePair>> list, Square currentlyOn, int row, int col, boolean wantOccupied,
             boolean okayIfAttacked, boolean isWhite) {
-        if (isValidSquareCoords(row, col, wantOccupied, okayIfAttacked, isWhite)) {
+        if (isValidSquareCoords(row, col, wantOccupied, okayIfAttacked, isWhite) && currentlyOn.getPiece().moveViable(getSquare(row, col))) { // todo: new lookie here
             ArrayList<MovePair> arrayList = new ArrayList<>();
             arrayList.add(new MovePair(currentlyOn, ChessBoard.getSquare(row,col)));
             list.put(new MovePair(currentlyOn, ChessBoard.getSquare(row, col)),arrayList);
         }
     }
+    public static void addRegardless(HashMap<MovePair, ArrayList<MovePair>> list, Square currentlyOn, int row, int col, boolean wantOccupied,
+                                     boolean okayIfAttacked, boolean isWhite, Square[][] board) {
+        if (row <= 7 && row >= 0 && col <= 7 && col >= 0 && board[row][col].getOccupied() == wantOccupied
+                && (!wantOccupied || isWhite != board[row][col].getPiece().isWhite)) {
+            ArrayList<MovePair> arrayList = new ArrayList<>();
+            arrayList.add(new MovePair(currentlyOn, board[row][col]));
+            list.put(new MovePair(currentlyOn, board[row][col]),arrayList);
+        }
 
+    }
     public static void addIfValid(HashMap<MovePair, ArrayList<MovePair>> list, Square currentlyOn, Square square, boolean wantOccupied, boolean okayIfAttacked,
             boolean isWhite) {
         if (isValidSquareCoords(square, wantOccupied, okayIfAttacked, isWhite)) {
@@ -117,6 +126,21 @@ public class ChessBoard {
                     if (sq.getOccupied()) {
                         Piece p = sq.getPiece();
                         if (p.isWhite != whitePlayer && p.getValidCaptures().containsKey(new MovePair(p.currentlyOn,square))) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+    public static boolean isAttacked(Square square, boolean whitePlayer, Square[][] board) {
+        for (Square[] row : board) {
+            for (Square sq : row) {
+                if (!sq.equals(square)) {
+                    if (sq.getOccupied()) {
+                        Piece p = sq.getPiece();
+                        if (p.isWhite != whitePlayer && p.getAttacksPinned(board).containsKey(new MovePair(sq,square))) {
                             return true;
                         }
                     }
@@ -171,6 +195,26 @@ public class ChessBoard {
             return false;
         }
         return isAttacked(kingSquare, whitePlayer);
+    }
+    // TODO: new thing look
+    public static boolean isCheck(boolean whitePlayer, Square[][] board) {
+        Square kingSquare = null; // yeah so the chess board doesn't know where the king is so it has to search
+        // for it every time
+
+        for (Square[] row : board) {
+            for (Square sq : row) {
+                if (sq.getOccupied()) {
+                    if (sq.getPiece() instanceof King
+                            && (whitePlayer ? sq.getPiece().isWhite : !sq.getPiece().isWhite)) {
+                        kingSquare = sq;
+                    }
+                }
+            }
+        }
+        if (kingSquare == null) {
+            return false;
+        }
+        return isAttacked(kingSquare, whitePlayer, board);
     }
 
     public boolean computerMove(boolean isWhite, int level) {

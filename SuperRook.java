@@ -77,4 +77,9 @@ public class SuperRook extends Piece {
 
         return captures;
     }
+
+    @Override
+    public HashMap<MovePair, ArrayList<MovePair>> getAttacksPinned(Square[][] board) {
+        return null;
+    }
 }

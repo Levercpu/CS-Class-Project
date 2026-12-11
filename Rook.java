@@ -8,6 +8,11 @@ public class Rook extends Piece {
     }
 
     @Override
+    public Piece copyPiece(Square sq) {
+        return new Rook(sq, isWhite);
+    }
+
+    @Override
     public HashMap<MovePair,ArrayList<MovePair>> getValidMoves() {
         HashMap<MovePair,ArrayList<MovePair>> rookMoves = getHorizontalLine();
         rookMoves.putAll(getVerticalLine());
@@ -24,6 +29,13 @@ public class Rook extends Piece {
     public HashMap<MovePair,ArrayList<MovePair>> getValidNextTurnCaptures() {
         HashMap<MovePair,ArrayList<MovePair>> rookMoves = getHorizontalLineWithExtra();
         rookMoves.putAll(getVerticalLineWithExtra());
+        return rookMoves;
+    }
+
+    @Override
+    public HashMap<MovePair, ArrayList<MovePair>> getAttacksPinned(Square[][] board) {
+        HashMap<MovePair,ArrayList<MovePair>> rookMoves = getHorizontalCapturesPinned(board);
+        rookMoves.putAll(getVerticalCapturesPinned(board));
         return rookMoves;
     }
 }
