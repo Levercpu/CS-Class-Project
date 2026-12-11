@@ -110,7 +110,7 @@ public class TitleScreen extends JFrame {
         panel.add(Box.createRigidArea(new Dimension(0, 5)));
         panel.add(fogToggle);
         panel.add(Box.createRigidArea(new Dimension(0, 5)));
-        panel.add(superPiecesToggle);
+        // panel.add(superPiecesToggle);
 
         panel.add(Box.createRigidArea(new Dimension(0, 25)));
 
