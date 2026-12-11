@@ -407,14 +407,18 @@ public class ChessGUI extends JFrame {
         return buttons[x][y];
     }
 
-    public void gameEnd(boolean whiteWin) {
+    public void gameEnd(boolean WinOrDraw, boolean whiteWin) {
         System.out.println("Playing we!");
-        if (whiteWin) {
-            playSound("src/sfx/win.wav");
-            JOptionPane.showMessageDialog(this, "You Win!");
+        if (WinOrDraw) {
+            if (whiteWin) {
+                playSound("src/sfx/win.wav");
+                JOptionPane.showMessageDialog(this, "You Win!");
+            } else {
+                playSound("src/sfx/lose.wav");
+                JOptionPane.showMessageDialog(this, "You Lose...");
+            }
         } else {
-            playSound("src/sfx/lose.wav");
-            JOptionPane.showMessageDialog(this, "You Lose...");
+            JOptionPane.showMessageDialog(this, "Draw :|");
         }
         ChessGame.returnToTitle();
     }
