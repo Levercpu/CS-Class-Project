@@ -16,4 +16,8 @@ public class MovePair {
     public int hashCode() {
         return Objects.hash(from, to);
     }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/main
