@@ -19,12 +19,23 @@ abstract public class Piece {
     // // break the loop~
     // }
 
+    public abstract HashMap<MovePair,ArrayList<MovePair>> getAttacksPinned(Square[][] board);
+
     public Piece(Square startingSquare, boolean isWhite) {
         currentlyOn = startingSquare;
         this.isWhite = isWhite;
         startingSquare.setPiece(this);
         hasMoved = false;
         justMadeFirstMove = false;
+    }
+    public Piece(Square currentSquare, boolean isWhite, boolean hasMoved, boolean justMadeFirstMove) {
+        currentlyOn = currentSquare;
+        this.isWhite = isWhite;
+        this.hasMoved = hasMoved;
+        this.justMadeFirstMove = justMadeFirstMove;
+    }
+    public Piece copyPiece(Square sq) {
+        return null;
     }
 
     public void moveTo(Square other) {
@@ -54,12 +65,16 @@ abstract public class Piece {
         for (int i = currentlyOn.row - 1; i >= 0; i--) {
             if (ChessBoard.getSquareOccupied(i, currentlyOn.col))
                 break;
+            if (!moveViable(ChessBoard.getSquare(i, currentlyOn.col)))
+                break;
             ArrayList<MovePair> arrayList = new ArrayList<>();
             arrayList.add(new MovePair(currentlyOn,ChessBoard.getSquare(i, currentlyOn.col)));
             squares.put(new MovePair(currentlyOn,ChessBoard.getSquare(i, currentlyOn.col)),arrayList);
         }
         for (int i = currentlyOn.row + 1; i < 8; i++) {
             if (ChessBoard.getSquareOccupied(i, currentlyOn.col))
+                break;
+            if (!moveViable(ChessBoard.getSquare(i, currentlyOn.col)))
                 break;
             ArrayList<MovePair> arrayList = new ArrayList<>();
             arrayList.add(new MovePair(currentlyOn, ChessBoard.getSquare(i, currentlyOn.col)));
@@ -72,7 +87,7 @@ abstract public class Piece {
         HashMap<MovePair,ArrayList<MovePair>> squares = new HashMap<>();
         for (int i = currentlyOn.row - 1; i >= 0; i--) {
             ArrayList<MovePair> arrayList = new ArrayList<>();
-            arrayList.add(new MovePair(currentlyOn,ChessBoard.getSquare(i, currentlyOn.col)));
+            arrayList.add(new MovePair(currentlyOn, ChessBoard.getSquare(i, currentlyOn.col)));
             squares.put(new MovePair(currentlyOn,ChessBoard.getSquare(i, currentlyOn.col)),arrayList);
             if (ChessBoard.getSquareOccupied(i, currentlyOn.col))
                 break;
@@ -87,12 +102,20 @@ abstract public class Piece {
         return squares;
     }
 
+
     public HashMap<MovePair,ArrayList<MovePair>> getHorizontalCaptures() {
         HashMap<MovePair,ArrayList<MovePair>> captures = new HashMap<>();
         captures.putAll(getCaptureLine(-1, 0));
         captures.putAll(getCaptureLine(1, 0));
         return captures;
     }
+    public HashMap<MovePair,ArrayList<MovePair>> getHorizontalCapturesPinned(Square[][] board) {
+        HashMap<MovePair,ArrayList<MovePair>> captures = new HashMap<>();
+        captures.putAll(getCaptureLinePinned(-1, 0, board));
+        captures.putAll(getCaptureLinePinned(1, 0, board));
+        return captures;
+    }
+
 
     public HashMap<MovePair,ArrayList<MovePair>> getVerticalLine() {
         HashMap<MovePair,ArrayList<MovePair>> squares = new HashMap<>();
@@ -101,6 +124,8 @@ abstract public class Piece {
                 // System.out.println(ChessBoard.getSquare(i, currentlyOn.x).getPiece());
                 break;
             }
+            if (!moveViable(ChessBoard.getSquare(currentlyOn.row, i)))
+                break;
             ArrayList<MovePair> arrayList = new ArrayList<>();
             arrayList.add(new MovePair(currentlyOn, ChessBoard.getSquare(currentlyOn.row, i)));
             squares.put(new MovePair(currentlyOn, ChessBoard.getSquare(currentlyOn.row, i)),arrayList);
@@ -110,6 +135,8 @@ abstract public class Piece {
                 // System.out.println(ChessBoard.getSquare(i, currentlyOn.x).getPiece());
                 break;
             }
+            if (!moveViable(ChessBoard.getSquare(currentlyOn.row, i)))
+                break;
             ArrayList<MovePair> arrayList = new ArrayList<>();
             arrayList.add(new MovePair(currentlyOn,ChessBoard.getSquare(currentlyOn.row, i)));
             squares.put(new MovePair(currentlyOn,ChessBoard.getSquare(currentlyOn.row, i)), arrayList);
@@ -146,6 +173,12 @@ abstract public class Piece {
         captures.putAll(getCaptureLine(0, 1));
         return captures;
     }
+    public HashMap<MovePair,ArrayList<MovePair>> getVerticalCapturesPinned(Square[][] board) {
+        HashMap<MovePair,ArrayList<MovePair>> captures = new HashMap<>();
+        captures.putAll(getCaptureLinePinned(0, -1, board));
+        captures.putAll(getCaptureLinePinned(0, 1, board));
+        return captures;
+    }
 
     public HashMap<MovePair,ArrayList<MovePair>> getDiagonalLines() {
         HashMap<MovePair, ArrayList<MovePair>> moves = new HashMap<>();
@@ -173,6 +206,15 @@ abstract public class Piece {
         captures.putAll(getCaptureLine(1, 1));
         return captures;
     }
+    public HashMap<MovePair,ArrayList<MovePair>> getDiagonalCapturesPinned(Square[][] board) {
+        HashMap<MovePair, ArrayList<MovePair>> captures = new HashMap<>();
+        captures.putAll(getCaptureLinePinned(-1, -1, board));
+        captures.putAll(getCaptureLinePinned(-1, 1, board));
+        captures.putAll(getCaptureLinePinned(1, -1, board));
+        captures.putAll(getCaptureLinePinned(1, 1, board));
+        return captures;
+    }
+
 
     private HashMap<MovePair, ArrayList<MovePair>> getLine(int dx, int dy) {
         HashMap<MovePair, ArrayList<MovePair>> moves = new HashMap<>();
@@ -183,6 +225,8 @@ abstract public class Piece {
             if (square.getOccupied()) {
                 break;
             }
+            if (!moveViable(square))
+                break;
             ArrayList<MovePair> arrayList = new ArrayList<>();
             arrayList.add(new MovePair(currentlyOn, square));
             moves.put(new MovePair(currentlyOn, square), arrayList);
@@ -216,11 +260,32 @@ abstract public class Piece {
         int y = currentlyOn.col + dy;
         while (x >= 0 && x < 8 && y >= 0 && y < 8) {
             Square square = ChessBoard.getSquare(x, y);
+            if (!moveViable(square))
+                break;
             if (square.getOccupied()) {
                 if (square.getPiece().isWhite != isWhite) {
                     ArrayList<MovePair> arrayList = new ArrayList<>();
                     arrayList.add(new MovePair(currentlyOn, square));
                     captures.put(new MovePair(currentlyOn, square), arrayList);
+                }
+                break;
+            }
+            x += dx;
+            y += dy;
+        }
+        return captures;
+    }
+    private HashMap<MovePair, ArrayList<MovePair>> getCaptureLinePinned(int dx, int dy, Square[][] board) {
+        HashMap<MovePair, ArrayList<MovePair>> captures = new HashMap<>();
+        int x = currentlyOn.row + dx;
+        int y = currentlyOn.col + dy;
+        while (x >= 0 && x < 8 && y >= 0 && y < 8) {
+            Square square = board[x][y];
+            if (square.getOccupied()) {
+                if (square.getPiece().isWhite != isWhite) {
+                    ArrayList<MovePair> arrayList = new ArrayList<>();
+                    arrayList.add(new MovePair(board[currentlyOn.row][currentlyOn.col], square));
+                    captures.put(new MovePair(board[currentlyOn.row][currentlyOn.col], square), arrayList);
                 }
                 break;
             }
@@ -241,7 +306,19 @@ abstract public class Piece {
         }
         return squares;
     }
-
+    public boolean moveViable(Square s) {
+        Square[][] board = new Square[8][8];
+        for (Square[] row : ChessBoard.getBoard) {
+            for (Square sq : row) {
+                board[sq.row][sq.col] = ChessBoard.getBoard[sq.row][sq.col].copySquare();
+            }
+        }
+        board[currentlyOn.row][currentlyOn.col].getPiece().moveTo(board[s.row][s.col]);
+        if (ChessBoard.isCheck(isWhite, board)) {
+            return false;
+        }
+        return true;
+    }
     public String getType() {
         return type;
     }

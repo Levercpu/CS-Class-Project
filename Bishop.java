@@ -6,6 +6,12 @@ public class Bishop extends Piece{
         super(startingSquare, isWhite);
         type = "B";
     }
+
+    @Override
+    public Piece copyPiece(Square sq) {
+        return new Bishop(sq, isWhite);
+    }
+
     @Override
     public HashMap<MovePair,ArrayList<MovePair>> getValidMoves() {
         return getDiagonalLines();
@@ -20,5 +26,10 @@ public class Bishop extends Piece{
     @Override
     public HashMap<MovePair,ArrayList<MovePair>> getValidNextTurnCaptures() {
         return getDiagonalLinesWithExtra();
+    }
+
+    @Override
+    public HashMap<MovePair, ArrayList<MovePair>> getAttacksPinned(Square[][] board) {
+        return getDiagonalCapturesPinned(board);
     }
 }
