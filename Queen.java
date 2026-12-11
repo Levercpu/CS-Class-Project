@@ -14,13 +14,20 @@ public class Queen extends Piece {
         return queenMoves;
     }
     @Override
+    public ArrayList<Square> getValidAttacksPinned() {
+        ArrayList<Square> queenMoves = getHorizontalCapturesIllegal();
+        queenMoves.addAll(getVerticalCapturesIllegal());
+        queenMoves.addAll(getDiagonalCapturesIllegal());
+        return queenMoves;
+    }
+    @Override
     public ArrayList<Square> getValidCaptures() {
-        ArrayList<Square> captures = getHorizontalCaptures();
-        
-        captures.addAll(getVerticalCaptures());
-        captures.addAll(getDiagonalCaptures()); // ....twice? why?
+        ArrayList<Square> captures = getHorizontalCapturesLegal();
+        captures.addAll(getVerticalCapturesLegal());
+        captures.addAll(getDiagonalCapturesLegal());
         return captures;
     }
+    /*
     @Override
     public ArrayList<Square> getValidNextTurnCaptures() {
         ArrayList<Square> queenMoves = getHorizontalLineWithExtra();
@@ -28,5 +35,6 @@ public class Queen extends Piece {
         queenMoves.addAll(getDiagonalLinesWithExtra());
         return queenMoves;
     }
+    */
 
 }

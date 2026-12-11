@@ -1,11 +1,15 @@
+import java.lang.reflect.Array;
 import java.util.ArrayList;
 import javax.swing.*;
 
 import java.awt.*;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 public class ChessBoard {
 
     private static Square[][] chessBoard = new Square[8][8];
+    public static Square[][] getBoard = chessBoard;
     private static boolean whiteTurnToMove = true;
     static {
         for (int row = 0; row < 8; row++) {
@@ -14,21 +18,25 @@ public class ChessBoard {
             }
         }
     }
-    public static boolean isValidSquareCoords(int row, int col, boolean wantOccupied, boolean okayIfAttacked, boolean isWhite) {
+    public static boolean isValidSquareCoords(int row, int col, boolean wantOccupied, boolean isWhite) {
         return row <= 7 && row >= 0 && col <= 7 && col >= 0 && getSquareOccupied(row, col) == wantOccupied
-                && (!wantOccupied || isWhite != getSquare(row, col).getPiece().isWhite) && (okayIfAttacked || !isAttackedOrWillBe(getSquare(row,col), isWhite));
+                && (!wantOccupied || isWhite != getSquare(row, col).getPiece().isWhite);
     }
-    public static boolean isValidSquareCoords(Square square, boolean wantOccupied, boolean okayIfAttacked, boolean isWhite) {
-        return isValidSquareCoords(square.row, square.col, wantOccupied, okayIfAttacked, isWhite);
+    /*
+    public static boolean isValidSquareCoords(Square square, boolean wantOccupied, boolean isWhite) {
+        return isValidSquareCoords(square.row, square.col, wantOccupied, isWhite);
     }
-    public static void addIfValid(ArrayList<Square> list, int row, int col, boolean wantOccupied, boolean okayIfAttacked, boolean isWhite) {
-        if (isValidSquareCoords(row,col,wantOccupied, okayIfAttacked,isWhite))
+     */
+    /*
+    public static void addIfValid(ArrayList<Square> list, int row, int col, boolean wantOccupied, boolean isWhite) {
+        if (isValidSquareCoords(row,col,wantOccupied, isWhite))
             list.add(ChessBoard.getSquare(row,col));
     }
-    public static void addIfValid(ArrayList<Square> list, Square square, boolean wantOccupied, boolean okayIfAttacked, boolean isWhite) {
-        if (isValidSquareCoords(square,wantOccupied, okayIfAttacked,isWhite))
+    public static void addIfValid(ArrayList<Square> list, Square square, boolean wantOccupied, boolean isWhite) {
+        if (isValidSquareCoords(square,wantOccupied, isWhite))
             list.add(square);
     }
+    */
 
     public static boolean getSquareOccupied(int row, int col) {
         return chessBoard[row][col].getOccupied();
@@ -46,7 +54,7 @@ public class ChessBoard {
                 if (!sq.equals(square)) {
                     if (sq.getOccupied()) {
                         Piece p = sq.getPiece();
-                        if (p.isWhite != whitePlayer && p.getValidCaptures().contains(square)) {
+                        if (p.isWhite != whitePlayer && p.getValidAttacksPinned().contains(square)) {
                             return true;
                         }
                     }
@@ -58,6 +66,7 @@ public class ChessBoard {
     public static boolean isAttacked(int row, int col, boolean whitePlayer) {
         return isAttacked(getSquare(row,col),whitePlayer);
     }
+    /*
     public static boolean isAttackedOrWillBe(Square square, boolean whitePlayer) {
         for (Square[] row : chessBoard) {
             for (Square sq : row) {
@@ -80,10 +89,11 @@ public class ChessBoard {
         }
         return false;
     }
-    public static boolean isCheck(boolean whitePlayer) {
+     */
+    public static boolean isCheck(boolean whitePlayer, Square[][] sim) {
         Square kingSquare = null; // yeah so the chess board doesn't know where the king is so it has to search for it every time
 
-        for (Square[] row : chessBoard) {
+        for (Square[] row : sim) {
             for (Square sq : row) {
                 if (sq.getOccupied()) {
                     if (sq.getPiece() instanceof King && (whitePlayer ? sq.getPiece().isWhite : !sq.getPiece().isWhite)) {
@@ -97,7 +107,7 @@ public class ChessBoard {
         }
         return isAttacked(kingSquare, whitePlayer);
     }
-    public static boolean isCheckmate(boolean whitePlayer) {
+    public static boolean isCheckmate(boolean whitePlayer, Square[][] sim) {
         Square kingSquare = null; // yeah so the chess board doesn't know where the king is so it has to search for it every time
 
         for (Square[] row : chessBoard) {
@@ -118,7 +128,7 @@ public class ChessBoard {
                 remainingMoves.remove(i);
             }
         }
-        if (remainingMoves.isEmpty() && isCheck(whitePlayer)) {
+        if (remainingMoves.isEmpty() && isCheck(whitePlayer, sim)) {
             return true;
         }
         return false;

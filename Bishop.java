@@ -12,13 +12,18 @@ public class Bishop extends Piece{
     }
     
     @Override
-
-
     public ArrayList<Square> getValidCaptures() {
-        return getDiagonalCaptures();
+        return getDiagonalCapturesLegal();
     }
+
+    @Override
+    public ArrayList<Square> getValidAttacksPinned() {
+        return getDiagonalCapturesIllegal();
+    }
+    /*
     @Override
     public ArrayList<Square> getValidNextTurnCaptures() {
         return getDiagonalLinesWithExtra();
     }
+    */
 }

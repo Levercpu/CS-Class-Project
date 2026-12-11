@@ -15,14 +15,23 @@ public class Rook extends Piece {
 
     @Override
     public ArrayList<Square> getValidCaptures() {
-        ArrayList<Square> captures = getHorizontalCaptures();
-        captures.addAll(getVerticalCaptures());
+        ArrayList<Square> captures = getHorizontalCapturesLegal();
+        captures.addAll(getVerticalCapturesLegal());
         return captures;
     }
+
+    @Override
+    public ArrayList<Square> getValidAttacksPinned() {
+        ArrayList<Square> captures = getHorizontalCapturesIllegal();
+        captures.addAll(getVerticalCapturesIllegal());
+        return captures;
+    }
+    /*
     @Override
     public ArrayList<Square> getValidNextTurnCaptures() {
         ArrayList<Square> rookMoves = getHorizontalLineWithExtra();
         rookMoves.addAll(getVerticalLineWithExtra());
         return rookMoves;
     }
+    */
 }
