@@ -46,6 +46,125 @@ public class ChessBoard implements Iterable<Square> {
     private static HashMap<MovePair, ArrayList<MovePair>> possibleMoves = new HashMap<>();
     private static int counter = 0;
     public static ArrayList<PositionSnapshot> positionHistory = new ArrayList<>();
+    private static final MoveStack<BoardState> undoStack = new MoveStack<>();
+    private static final MoveStack<BoardState> redoStack = new MoveStack<>();
+    private static final MoveStack<MoveHistoryNode> redoHistoryStack = new MoveStack<>();
+    private static MoveHistoryNode historyRoot = new MoveHistoryNode("Game start", null);
+    private static MoveHistoryNode currentHistoryNode = historyRoot;
+
+    private static final class MoveHistoryNode {
+        private final String label;
+        private final MoveHistoryNode parent;
+        private final ArrayList<MoveHistoryNode> children = new ArrayList<>();
+
+        private MoveHistoryNode(String label, MoveHistoryNode parent) {
+            this.label = label;
+            this.parent = parent;
+        }
+    }
+
+    private static final class BoardState {
+        private final Piece[][] pieces = new Piece[8][8];
+        private final boolean[][] hasMoved = new boolean[8][8];
+        private final boolean[][] justMadeFirstMove = new boolean[8][8];
+        private final boolean whiteTurn;
+        private final int moveCounter;
+        private final ArrayList<PositionSnapshot> history;
+
+        private BoardState() {
+            for (int row = 0; row < 8; row++) {
+                for (int col = 0; col < 8; col++) {
+                    Piece piece = chessBoard[row][col].getPiece();
+                    pieces[row][col] = piece;
+                    if (piece != null) {
+                        hasMoved[row][col] = piece.hasMoved;
+                        justMadeFirstMove[row][col] = piece.justMadeFirstMove;
+                    }
+                }
+            }
+            whiteTurn = whiteTurnToMove;
+            moveCounter = counter;
+            history = new ArrayList<>(positionHistory);
+        }
+
+        private void restore() {
+            for (Square[] row : chessBoard) {
+                for (Square square : row) {
+                    Piece piece = square.getPiece();
+                    if (piece != null) {
+                        piece.currentlyOn = null;
+                    }
+                    square.setPiece(null);
+                }
+            }
+            for (int row = 0; row < 8; row++) {
+                for (int col = 0; col < 8; col++) {
+                    Piece piece = pieces[row][col];
+                    if (piece != null) {
+                        piece.hasMoved = hasMoved[row][col];
+                        piece.justMadeFirstMove = justMadeFirstMove[row][col];
+                        piece.currentlyOn = chessBoard[row][col];
+                        chessBoard[row][col].setPiece(piece);
+                    }
+                }
+            }
+            whiteTurnToMove = whiteTurn;
+            counter = moveCounter;
+            positionHistory.clear();
+            positionHistory.addAll(history);
+            possibleMoves.clear();
+        }
+    }
+
+    private static final class MoveStack<T> {
+        private Node<T> top;
+
+        private void push(T value) {
+            top = new Node<>(value, top);
+        }
+
+        private T pop() {
+            if (top == null) {
+                throw new NoSuchElementException("Cannot pop an empty move stack");
+            }
+            T value = top.value;
+            top = top.next;
+            return value;
+        }
+
+        private boolean isEmpty() {
+            return top == null;
+        }
+
+        private void clear() {
+            top = null;
+        }
+
+        private static final class Node<T> {
+            private final T value;
+            private final Node<T> next;
+
+            private Node(T value, Node<T> next) {
+                this.value = value;
+                this.next = next;
+            }
+        }
+    }
+
+    public static javax.swing.tree.DefaultMutableTreeNode getMoveHistoryTree() {
+        return createTreeNode(historyRoot);
+    }
+
+    private static javax.swing.tree.DefaultMutableTreeNode createTreeNode(MoveHistoryNode node) {
+        javax.swing.tree.DefaultMutableTreeNode treeNode =
+                new javax.swing.tree.DefaultMutableTreeNode(
+                        node == currentHistoryNode ? node.label + " (current)" : node.label);
+        for (MoveHistoryNode child : node.children) {
+            treeNode.add(createTreeNode(child));
+        }
+        return treeNode;
+    }
+
     static {
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
@@ -402,30 +521,54 @@ public class ChessBoard implements Iterable<Square> {
         return false;
     }
 
-    public static boolean attemptMove(MovePair... moves) {
-        if (moves.length != 0) {
-            for (Square[] row : chessBoard) {
-                for (Square s : row) {
-                    if (s.getOccupied()) {
-                        System.out.print(s.getPiece().getType() + ((s.getPiece().isWhite ? "w" : "b")));
-                        if (s.getPiece().isWhite != moves[0].from.getPiece().isWhite) {
-                            s.getPiece().justMadeFirstMove = false;
-                        }
-                    } else {
-                        System.out.print("XX");
-                    }
-                    System.out.print(" ");
-                }
-                System.out.println();
-                System.out.println();
-                System.out.println();
-            }
+    public static boolean undoTurn() {
+        if (undoStack.isEmpty()) {
+            return false;
         }
-        boolean gameOver = false;
-        System.out.println("Length:" + moves.length);
+        do {
+            redoStack.push(new BoardState());
+            redoHistoryStack.push(currentHistoryNode);
+            undoStack.pop().restore();
+            currentHistoryNode = currentHistoryNode.parent;
+        } while (!whiteTurnToMove && !undoStack.isEmpty());
+        return true;
+    }
+
+    public static boolean redoTurn() {
+        if (redoStack.isEmpty()) {
+            return false;
+        }
+        do {
+            undoStack.push(new BoardState());
+            redoStack.pop().restore();
+            currentHistoryNode = redoHistoryStack.pop();
+        } while (!whiteTurnToMove && !redoStack.isEmpty());
+        return true;
+    }
+
+    public static boolean attemptMove(MovePair... moves) {
         if (moves.length == 0) {
             return false;
         }
+        BoardState beforeMove = new BoardState();
+        for (Square[] row : chessBoard) {
+            for (Square s : row) {
+                if (s.getOccupied()) {
+                    System.out.print(s.getPiece().getType() + ((s.getPiece().isWhite ? "w" : "b")));
+                    if (s.getPiece().isWhite != moves[0].from.getPiece().isWhite) {
+                        s.getPiece().justMadeFirstMove = false;
+                    }
+                } else {
+                    System.out.print("XX");
+                }
+                System.out.print(" ");
+            }
+            System.out.println();
+            System.out.println();
+            System.out.println();
+        }
+        boolean gameOver = false;
+        System.out.println("Length:" + moves.length);
         for (MovePair pair : moves) {
             Square from = pair.from;
             Square to = pair.to;
@@ -452,7 +595,11 @@ public class ChessBoard implements Iterable<Square> {
                     .getValidCaptures().values().stream().anyMatch(list -> list != null && list.contains(pair)))
                 return false;
         }
+        undoStack.push(beforeMove);
+        redoStack.clear();
+        redoHistoryStack.clear();
         positionHistory.add(new PositionSnapshot(chessBoard, whiteTurnToMove));
+        boolean movingWhite = whiteTurnToMove;
         for (MovePair pair : moves) {
             Square from = pair.from;
             Square to = pair.to;
@@ -484,6 +631,21 @@ public class ChessBoard implements Iterable<Square> {
 
         }
         whiteTurnToMove = !whiteTurnToMove;
+        StringBuilder moveLabel = new StringBuilder(movingWhite ? "White: " : "Black: ");
+        for (int i = 0; i < moves.length; i++) {
+            if (i > 0) {
+                moveLabel.append(", ");
+            }
+            MovePair move = moves[i];
+            moveLabel.append((char) ('a' + move.from.col)).append(8 - move.from.row)
+                    .append("-")
+                    .append((char) ('a' + move.to.col)).append(8 - move.to.row);
+        }
+        currentHistoryNode = new MoveHistoryNode(moveLabel.toString(), currentHistoryNode);
+        currentHistoryNode.parent.children.add(currentHistoryNode);
+        if (ChessGame.getGUI() != null) {
+            ChessGame.getGUI().refreshMoveHistory();
+        }
 
         if (gameOver) {
             ChessGame.getGUI().gameEnd(true, !whiteTurnToMove);
@@ -517,6 +679,15 @@ public class ChessBoard implements Iterable<Square> {
     }
 
     public void populateBoard() {
+        undoStack.clear();
+        redoStack.clear();
+        redoHistoryStack.clear();
+        positionHistory.clear();
+        possibleMoves.clear();
+        whiteTurnToMove = true;
+        counter = 0;
+        historyRoot = new MoveHistoryNode("Game start", null);
+        currentHistoryNode = historyRoot;
 
         List<Integer> numbers = new ArrayList<>();
         for (int i = 0; i <= 7; i++) {
