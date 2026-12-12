@@ -6,13 +6,11 @@ import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 /**
  * Tests chess board setup and chess move rules.
  */
 class ChessLogicTest {
     private ChessBoard board;
-
     /**
      * Creates a standard starting board before each test.
      */
@@ -22,7 +20,6 @@ class ChessLogicTest {
         board = new ChessBoard();
         board.populateBoard();
     }
-
     /**
      * Verifies the initial piece layout and FEN value.
      */
@@ -42,7 +39,6 @@ class ChessLogicTest {
         assertEquals("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1",
                 board.getFEN());
     }
-
     /**
      * Verifies row-major board iteration and iterator completion.
      */
@@ -61,7 +57,6 @@ class ChessLogicTest {
         assertEquals(64, index);
         assertThrows(java.util.NoSuchElementException.class, squares::next);
     }
-
     /**
      * Verifies square occupancy, piece copies, and piece placement.
      */
@@ -84,7 +79,6 @@ class ChessLogicTest {
         assertNull(copy.getPiece());
         assertTrue(original.getOccupied());
     }
-
     /**
      * Verifies move-pair equality and hash behavior.
      */
@@ -100,7 +94,6 @@ class ChessLogicTest {
         assertEquals(first.hashCode(), sameMove.hashCode());
         assertNotEquals(first, differentMove);
     }
-
     /**
      * Verifies board square queries and invalid-coordinate handling.
      */
@@ -111,18 +104,17 @@ class ChessLogicTest {
         assertTrue(ChessBoard.getSquareOccupied(6, 4));
         assertTrue(ChessBoard.getSquareOccupied(whitePawn));
         assertSame(whitePawn, ChessBoard.getSquare(6, 4));
-        assertTrue(ChessBoard.isValidSquareCoords(6, 4, true, true, false));
-        assertFalse(ChessBoard.isValidSquareCoords(6, 4, true, true, true));
-        assertTrue(ChessBoard.isValidSquareCoords(5, 4, false, true, true));
-        assertFalse(ChessBoard.isValidSquareCoords(-1, 4, false, true, true));
+        assertTrue(ChessBoard.isValidSquareCoords(6, 4, true, true, false, ChessBoard.getBoard));
+        assertFalse(ChessBoard.isValidSquareCoords(6, 4, true, true, true, ChessBoard.getBoard));
+        assertTrue(ChessBoard.isValidSquareCoords(5, 4, false, true, true, ChessBoard.getBoard));
+        assertFalse(ChessBoard.isValidSquareCoords(-1, 4, false, true, true, ChessBoard.getBoard));
     }
-
     /**
      * Verifies starting pawn moves and move-set contents.
      */
     @Test
     void moveSetContainsTheStartingPawnsOneAndTwoSquareMoves() {
-        ChessBoard.updateMoveSet(true);
+        ChessBoard.updateMoveSet();
 
         Square from = ChessBoard.getSquare(6, 4);
         Square oneStep = ChessBoard.getSquare(5, 4);
@@ -136,7 +128,6 @@ class ChessLogicTest {
         assertEquals(1, twoStepMove.size());
         assertTrue(ChessBoard.getMoves(new MovePair(from, ChessBoard.getSquare(3, 4))).isEmpty());
     }
-
     /**
      * Verifies piece movement against an empty board.
      */
@@ -146,6 +137,7 @@ class ChessLogicTest {
         Square center = ChessBoard.getSquare(3, 3);
 
         Piece knight = new Knight(center, true);
+        center.setPiece(knight);
         assertEquals(8, knight.getValidMoves().size());
 
         clearBoard();
@@ -160,7 +152,6 @@ class ChessLogicTest {
         Piece queen = new Queen(center, true);
         assertEquals(27, queen.getValidMoves().size());
     }
-
     /**
      * Verifies movement and capture behavior for sliding pieces.
      */
@@ -179,7 +170,6 @@ class ChessLogicTest {
         assertFalse(moves.containsKey(new MovePair(origin, ChessBoard.getSquare(4, 3))));
         assertTrue(captures.containsKey(new MovePair(origin, enemySquare)));
     }
-
     /**
      * Verifies pawn forward movement and diagonal captures.
      */
@@ -188,6 +178,7 @@ class ChessLogicTest {
         clearBoard();
         Square pawnSquare = ChessBoard.getSquare(3, 3);
         Pawn pawn = new Pawn(pawnSquare, true);
+        pawnSquare.setPiece(pawn);
         Square forward = ChessBoard.getSquare(2, 3);
         Square enemy = ChessBoard.getSquare(2, 4);
         new Rook(enemy, false);
@@ -199,7 +190,6 @@ class ChessLogicTest {
         assertFalse(pawn.getValidCaptures().containsKey(
                 new MovePair(pawnSquare, ChessBoard.getSquare(2, 2))));
     }
-
     /**
      * Verifies attack detection for an unblocked rook.
      */
@@ -214,7 +204,6 @@ class ChessLogicTest {
         assertFalse(ChessBoard.isAttacked(target, false));
         assertTrue(ChessBoard.isAttacked(4, 5, true));
     }
-
     /**
      * Verifies fog-of-war visibility calculations.
      */
@@ -227,7 +216,6 @@ class ChessLogicTest {
         assertTrue(visible[4][4]);
         assertFalse(visible[1][4]);
     }
-
     /**
      * Verifies move history initialization and safe undo/redo behavior.
      */
@@ -238,7 +226,6 @@ class ChessLogicTest {
         assertFalse(ChessBoard.redoTurn());
         assertFalse(ChessBoard.checkThreeMoveRule());
     }
-
     /**
      * Verifies that the starting position is neither check nor checkmate.
      */
@@ -248,7 +235,6 @@ class ChessLogicTest {
         assertFalse(ChessBoard.isCheck(false));
         assertFalse(ChessBoard.isCheckmate(true));
     }
-
     /**
      * Verifies pawn promotion on the selected square.
      */
@@ -257,6 +243,7 @@ class ChessLogicTest {
         clearBoard();
         Square destination = ChessBoard.getSquare(0, 0);
         Pawn pawn = new Pawn(destination, true);
+        destination.setPiece(pawn);
         Queen queen = new Queen(ChessBoard.getSquare(7, 7), true);
 
         ChessBoard.promotePawn(destination, queen);
@@ -265,7 +252,6 @@ class ChessLogicTest {
         assertSame(queen, destination.getPiece());
         assertSame(destination, queen.currentlyOn);
     }
-
     /**
      * Verifies computer difficulty level storage.
      */
@@ -275,7 +261,6 @@ class ChessLogicTest {
 
         assertEquals(3, board.getLevel());
     }
-
     /**
      * Removes every piece and move state from the test board.
      */

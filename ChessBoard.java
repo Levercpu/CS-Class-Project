@@ -31,11 +31,11 @@ class PositionSnapshot {
         if (other.whiteToMove != whiteToMove) {
             return false;
         }
-        for (int i = 0; i < 8; i++) {
-            for (int j = 0; j < 8; j++) {
-                if (!chessBoard[i][j].getOccupied() || other.chessBoard[i][j].getOccupied()
-                        || !Objects.equals(chessBoard[i][j].getPiece().type, other.chessBoard[i][j].getPiece().type)
-                        || !chessBoard[i][j].getPiece().isWhite == other.chessBoard[i][j].getPiece().isWhite) {
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                if (!chessBoard[row][col].getOccupied() || other.chessBoard[row][col].getOccupied()
+                        || !Objects.equals(chessBoard[row][col].getPiece().type, other.chessBoard[row][col].getPiece().type)
+                        || !chessBoard[row][col].getPiece().isWhite == other.chessBoard[row][col].getPiece().isWhite) {
                     return false;
                 }
             }

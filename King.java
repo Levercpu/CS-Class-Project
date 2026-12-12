@@ -36,17 +36,17 @@ public class King extends Piece {
         }
         if (!hasMoved) {
             int row = isWhite ? 7 : 0;
-            for (int c = currentlyOn.col - 1; c >= 0; c--) {
-                Piece p = ChessBoard.getSquare(row, c).getPiece();
-                if (p instanceof Rook) {
-                    castlingHelp(kingMoves, ChessBoard.getSquare(row, c), row);
+            for (int col = currentlyOn.col - 1; col >= 0; col--) {
+                Piece piece = ChessBoard.getSquare(row, col).getPiece();
+                if (piece instanceof Rook) {
+                    castlingHelp(kingMoves, ChessBoard.getSquare(row, col), row);
                     break;
                 }
             }
-            for (int c = currentlyOn.col + 1; c < 8; c++) {
-                Piece p = ChessBoard.getSquare(row, c).getPiece();
-                if (p instanceof Rook) {
-                    castlingHelp(kingMoves, ChessBoard.getSquare(row, c), row);
+            for (int col = currentlyOn.col + 1; col < 8; col++) {
+                Piece piece = ChessBoard.getSquare(row, col).getPiece();
+                if (piece instanceof Rook) {
+                    castlingHelp(kingMoves, ChessBoard.getSquare(row, col), row);
                     break;
                 }
             }
@@ -73,19 +73,19 @@ public class King extends Piece {
 
         int minClear = Math.min(Math.min(currentlyOn.col, kingTargetCol), Math.min(rookSquare.col, rookTargetCol));
         int maxClear = Math.max(Math.max(currentlyOn.col, kingTargetCol), Math.max(rookSquare.col, rookTargetCol));
-        for (int c = minClear; c <= maxClear; c++) {
-            Square sq = ChessBoard.getSquare(row, c);
+        for (int col = minClear; col <= maxClear; col++) {
+            Square sq = ChessBoard.getSquare(row, col);
             if (sq.getOccupied() && sq.getPiece() != this && sq.getPiece() != rook) {
                 return;
             }
         }
 
         int step = Integer.compare(kingTargetCol, currentlyOn.col);
-        for (int c = currentlyOn.col; ; c += step) {
-            if (ChessBoard.isAttacked(ChessBoard.getSquare(row, c), isWhite)) {
+        for (int col = currentlyOn.col; ; col += step) {
+            if (ChessBoard.isAttacked(ChessBoard.getSquare(row, col), isWhite)) {
                 return;
             }
-            if (c == kingTargetCol) break;
+            if (col == kingTargetCol) break;
         }
 
         ArrayList<MovePair> moves = new ArrayList<>();
