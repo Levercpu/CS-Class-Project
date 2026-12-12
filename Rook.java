@@ -1,6 +1,9 @@
 import java.util.ArrayList;
 import java.util.HashMap;
 
+/**
+ * Represents a rook chess piece.
+ */
 public class Rook extends Piece {
     /** Creates a new Rook with various parameters
      * @param startingSquare The square to place the Rook on

@@ -1,6 +1,9 @@
 import java.util.ArrayList;
 import java.util.HashMap;
 
+/**
+ * Represents a queen chess piece.
+ */
 public class Queen extends Piece {
     /** Creates a new queen with various parameters
      * @param startingSquare The square to place the Queen on
@@ -11,9 +14,9 @@ public class Queen extends Piece {
         type = "Q";
     }
 
-    /** Creates a new queen piece functionally identical to this one
-     * @param sq The square that gives an associated positioning of the cloned piece (the piece is placed on a clone of sq that has identical instance variables)
-     * @return The new Queen piece functionally identical in terms of instance variables
+    /** Creates a new quen piece functionally identical to this one
+     * @param sq The square that gives a positioning of the cloned piece (the piece is placed on a clone of the indicental piece)
+     * @return The new Queen piece identical in terms of instance variables
      */
     @Override
     public Piece copyPiece(Square sq) {

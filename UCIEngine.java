@@ -1,7 +1,17 @@
 
-import java.io.*;
-import java.util.concurrent.*;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
+/**
+ * Communicates with a UCI-compatible chess engine through its process input and output streams.
+ */
 public class UCIEngine {
 
     private Process process;
@@ -54,6 +64,12 @@ public class UCIEngine {
      * Sends a command to the engine. Using .write() .flush() so a queue.
      * @param command the string command
      * @throws IOException
+     */
+    /**
+     * Sends a command to the UCI engine process.
+     *
+     * @param command the UCI command to send
+     * @throws IOException if the command cannot be written
      */
     private void send(String command) throws IOException {
         writer.write(command);
@@ -157,7 +173,7 @@ public class UCIEngine {
     }
 
     /**
-     * Closes the engine as it is no longer needed.
+     * Closes the engine, rip.
      * @throws Exception
      */
     public void close() throws Exception {

@@ -1,7 +1,20 @@
 
-import java.awt.*;
-import javax.swing.*;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.Font;
 
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JToggleButton;
+
+/**
+ * Displays the game title screen and difficulty and game-mode controls.
+ */
 public class TitleScreen extends JFrame {
 
     private boolean chess960 = false;
@@ -9,7 +22,7 @@ public class TitleScreen extends JFrame {
     private boolean superPieces = false;
 
     /**
-     * The setup for the title screen of the application. Allows for gamemode and bot difficulty selection, once difficulty is clicked you are sent to a gamemode
+      * setup for the title screen of the application. Allows for gamemode and bot difficulty selection for the game.
      */
     public TitleScreen() {
         setTitle("Chess");
