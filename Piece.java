@@ -180,6 +180,9 @@ abstract public class Piece {
         return captures;
     }
 
+    /** Gets all squares along the diagonals with respect to this piece that the piece can legally move to
+     * @return A {@code HashMap<MovePair, ArrayList<MovePair>>} that at each key of a MovePair, contains a singular MovePair in an ArrayList that depicts that move, where altogether the map indicates each square along the diagonals of the current piece that the piece may move to
+     */
     public HashMap<MovePair,ArrayList<MovePair>> getDiagonalLines() {
         HashMap<MovePair, ArrayList<MovePair>> moves = new HashMap<>();
         moves.putAll(getLine(-1, -1));
@@ -198,6 +201,9 @@ abstract public class Piece {
         return moves;
     }
 
+    /** Gets all squares along the diagonals with respect to this piece that the piece can legally take
+     * @return A {@code HashMap<MovePair, ArrayList<MovePair>>} that at each key of a MovePair, contains a singular MovePair in an ArrayList that depicts that move, where altogether the map indicates each square along the diagonals of the current piece that the piece may take on
+     */
     public HashMap<MovePair,ArrayList<MovePair>> getDiagonalCaptures() {
         HashMap<MovePair, ArrayList<MovePair>> captures = new HashMap<>();
         captures.putAll(getCaptureLine(-1, -1));
@@ -206,6 +212,11 @@ abstract public class Piece {
         captures.putAll(getCaptureLine(1, 1));
         return captures;
     }
+
+    /** Gets all squares along the diagonals with respect to this piece that the piece currently threatens, even if it cannot legally take (useful for seeing if a piece is checking the king)
+     * @param board The simulated board to create the lines over
+     * @return A {@code HashMap<MovePair, ArrayList<MovePair>>} that at each key of a MovePair, contains a singular MovePair in an ArrayList that depicts that move, where altogether the map indicates each square along the diagonals of the current piece on {@code board} that the current piece threatens
+     */
     public HashMap<MovePair,ArrayList<MovePair>> getDiagonalCapturesPinned(Square[][] board) {
         HashMap<MovePair, ArrayList<MovePair>> captures = new HashMap<>();
         captures.putAll(getCaptureLinePinned(-1, -1, board));
@@ -215,7 +226,11 @@ abstract public class Piece {
         return captures;
     }
 
-
+    /** Gets a line along which a piece can legally move
+     * @param dx The increment of x to move along the board after a single MovePair has checked for addition to HashMap that represents the line which a piece can move along
+     * @param dy The increment of y to move along the board after a single MovePair has checked for addition to HashMap that represents the line which a piece can move along
+     * @return A {@code HashMap<MovePair, ArrayList<MovePair>>} that at each key of a MovePair, contains a singular MovePair in an ArrayList that depicts that move, where altogether the map indicates each square a piece may legally move to
+     */
     private HashMap<MovePair, ArrayList<MovePair>> getLine(int dx, int dy) {
         HashMap<MovePair, ArrayList<MovePair>> moves = new HashMap<>();
         int x = currentlyOn.row + dx;
@@ -236,6 +251,11 @@ abstract public class Piece {
         return moves;
     }
 
+    /** Not mine.
+     * @param dx
+     * @param dy
+     * @return
+     */
     private HashMap<MovePair,ArrayList<MovePair>> getLineWithExtra(int dx, int dy) {
         HashMap<MovePair,ArrayList<MovePair>> moves = new HashMap<>();
         int x = currentlyOn.row + dx;
@@ -254,6 +274,11 @@ abstract public class Piece {
         return moves;
     }
 
+    /** Gets a line depicting squares a piece can legally capture to
+     * @param dx The increment of x to move along the board after a single MovePair has checked for addition to HashMap that represents the line which a piece can take on
+     * @param dy The increment of y to move along the board after a single MovePair has checked for addition to HashMap that represents the line which a piece can take on
+     * @return A {@code HashMap<MovePair, ArrayList<MovePair>>} that at each key of a MovePair, contains a singular MovePair in an ArrayList that depicts that move, where altogether the map indicates each square a piece may legally take on along the line
+     */
     private HashMap<MovePair, ArrayList<MovePair>> getCaptureLine(int dx, int dy) {
         HashMap<MovePair, ArrayList<MovePair>> captures = new HashMap<>();
         int x = currentlyOn.row + dx;
@@ -275,6 +300,13 @@ abstract public class Piece {
         }
         return captures;
     }
+
+    /** Gets a line showing the squares a pinned piece can attack, even if the move is illegal (useful since pinned pieces can threaten the king even if they cannot legally move there)
+     * @param dx The increment of x to move along the board after a single MovePair has been added to HashMap that represents the line which a piece threatens
+     * @param dy The increment of y to move along the board after a single MovePair has been added to HashMap that represents the line which a piece threatens
+     * @param board The simulated board to create the line over
+     * @return A {@code HashMap<MovePair, ArrayList<MovePair>>} that at each key of a MovePair, contains a singular MovePair in an ArrayList that depicts that move, where altogether the map indicates each square a piece threatens on {@code board} along the line
+     */
     private HashMap<MovePair, ArrayList<MovePair>> getCaptureLinePinned(int dx, int dy, Square[][] board) {
         HashMap<MovePair, ArrayList<MovePair>> captures = new HashMap<>();
         int x = currentlyOn.row + dx;
@@ -295,6 +327,12 @@ abstract public class Piece {
         return captures;
     }
 
+    /** Kill this method? Looks like nobody is using it.
+     *
+     * @param dRow
+     * @param dCol
+     * @return
+     */
     public ArrayList<Square> getUninterruptedLine(int dRow, int dCol) {
         ArrayList<Square> squares = new ArrayList<Square>();
         int x = currentlyOn.row + dRow;
@@ -306,6 +344,11 @@ abstract public class Piece {
         }
         return squares;
     }
+
+    /** Checks if a move would place one's own king in check by playing a move on a simulated copy of the board and using the isCheck() function
+     * @param s The square the piece is aiming to move to
+     * @return True if the move is legal and false if it places one's king in check
+     */
     public boolean moveViable(Square s) {
         Square[][] board = new Square[8][8];
         for (Square[] row : ChessBoard.getBoard) {
@@ -319,6 +362,11 @@ abstract public class Piece {
         }
         return true;
     }
+
+    /** Similar in functionality to moveViable(), except this one takes in a list of MovePair objects; it performs all moves in the list and then checks if one's own king is in check
+     * @param moves The list of moves to perform
+     * @return True if the set of moves are legal and false if the moves leave one's own king in check
+     */
     public boolean moveViableHash(ArrayList<MovePair> moves) {
         Square[][] board = new Square[8][8];
         for (Square[] row : ChessBoard.getBoard) {
@@ -334,6 +382,10 @@ abstract public class Piece {
         }
         return true;
     }
+
+    /** Returns a String symbolizing the type of piece the object is
+     * @return The instance variable {@code type} which consists of a String that represents the piece ("Q", "B", "K", "N", "R", "P" for Queen, Bishop, King, Knight, Rook, and Pawn respectively)
+     */
     public String getType() {
         return type;
     }
