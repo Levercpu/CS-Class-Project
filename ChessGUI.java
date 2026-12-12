@@ -53,19 +53,6 @@ public class ChessGUI extends JFrame {
                             }
                         } else {
                             ChessBoard.updateMoveSet(clickedSquare.getPiece().isWhite);
-                            // TODO: Look at this exception handling woo!!!
-                            /*
-                            Piece p;
-                            try {
-                                p = clickedSquare.getPiece();
-                            }
-                            catch (NullPointerException exception) {
-                                p = null;
-                                clickedSquare = ChessBoard.getSquare(finalRow, finalCol);
-                            }
-
-                             */
-
                             if (!playerMoved.get()) {
                                 System.out.println("Clicked square: " + clickedSquare.row + ", " + clickedSquare.col);
                                 boolean white = clickedSquare.getPiece().isWhite;
