@@ -17,44 +17,34 @@ public class King extends Piece {
         HashMap<MovePair,ArrayList<MovePair>> kingMoves = new HashMap<>();
         for (int rowDelta = currentlyOn.row > 0 ? -1 : 0; rowDelta <= (currentlyOn.row < 7 ? 1 : 0); rowDelta++) {
             for (int colDelta = currentlyOn.col > 0 ? -1 : 0; colDelta <= (currentlyOn.col < 7 ? 1 : 0); colDelta++) {
-                ChessBoard.addIfValid(kingMoves,currentlyOn,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, false, false, isWhite);
+                ChessBoard.addUnified(kingMoves,currentlyOn,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, false, false, isWhite, false);
             }
         }
         if (!hasMoved) {
             int row = isWhite ? 7 : 0;
             Square rook1 = ChessBoard.getSquare(row, 0);
             Square rook2 = ChessBoard.getSquare(row, 7);
-            if (rook1.getPiece()!=null && rook1.getPiece() instanceof Rook && !rook1.getPiece().hasMoved) {
-                boolean canCastle = true;
-                List<Square> debug = rook1.getPiece().getVerticalLineWithExtra().keySet().stream().map(m->m.to).toList();
-                for (Square s: debug) {
-                    if (ChessBoard.isAttackedOrWillBe(s,isWhite)|| (s.getOccupied() && !(s.getPiece() instanceof King))) {
-                        canCastle = false;
-                    }
-                }
-                if (canCastle) {
-                    ArrayList<MovePair> moves = new ArrayList<>();
-                    moves.add(new MovePair(currentlyOn,ChessBoard.getSquare(row,2)));
-                    moves.add(new MovePair(rook1.getPiece().currentlyOn, ChessBoard.getSquare(row,3)));
-                    kingMoves.put(new MovePair(currentlyOn,ChessBoard.getSquare(row,2)),moves);
-                }
-            }
-            if (rook2.getPiece()!=null && rook2.getPiece() instanceof Rook &&!rook2.getPiece().hasMoved) {
-                boolean canCastle = true;
-                for (Square s: rook2.getPiece().getVerticalLineWithExtra().keySet().stream().map(m->m.to).toList()) {
-                    if (ChessBoard.isAttackedOrWillBe(s,isWhite) || (s.getOccupied() && !(s.getPiece() instanceof King))) {
-                        canCastle = false;
-                    }
-                }
-                if (canCastle) {
-                    ArrayList<MovePair> moves = new ArrayList<>();
-                    moves.add(new MovePair(currentlyOn,ChessBoard.getSquare(row,6)));
-                    moves.add(new MovePair(rook2.getPiece().currentlyOn,  ChessBoard.getSquare(row,5)));
-                    kingMoves.put(new MovePair(currentlyOn,ChessBoard.getSquare(row,6)),moves);
-                }
-            }
+            castlingHelp(kingMoves, rook1, row);
+            castlingHelp(kingMoves, rook2, row);
         }
         return kingMoves;
+    }
+    public void castlingHelp(HashMap<MovePair,ArrayList<MovePair>> input, Square rookSquare, int row) {
+        if (rookSquare.getPiece()!=null && rookSquare.getPiece() instanceof Rook && !rookSquare.getPiece().hasMoved) {
+            boolean canCastle = true;
+            List<Square> debug = rookSquare.getPiece().getVerticalLineWithExtra().keySet().stream().map(m->m.to).toList();
+            for (Square s: debug) {
+                if (ChessBoard.isAttackedOrWillBe(s,isWhite)|| (s.getOccupied() && !(s.getPiece() instanceof King))) {
+                    canCastle = false;
+                }
+            }
+            if (canCastle) {
+                ArrayList<MovePair> moves = new ArrayList<>();
+                moves.add(new MovePair(currentlyOn,ChessBoard.getSquare(row,2)));
+                moves.add(new MovePair(rookSquare.getPiece().currentlyOn, ChessBoard.getSquare(row,3)));
+                input.put(new MovePair(currentlyOn,ChessBoard.getSquare(row,2)),moves);
+            }
+        }
     }
 
     @Override
@@ -62,7 +52,7 @@ public class King extends Piece {
         HashMap<MovePair,ArrayList<MovePair>> kingMoves = new HashMap<>();
         for (int rowDelta = -1; rowDelta <= 1; rowDelta++) {
             for (int colDelta = -1; colDelta <= 1; colDelta++) {
-                ChessBoard.addIfValid(kingMoves,currentlyOn,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, true, false, isWhite);
+                ChessBoard.addUnified(kingMoves,currentlyOn,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, true, false, isWhite, false);
             }
         }
         return kingMoves;
@@ -73,9 +63,9 @@ public class King extends Piece {
         HashMap<MovePair,ArrayList<MovePair>> kingMoves = new HashMap<>();
         for (int rowDelta = -1; rowDelta <= 1; rowDelta++) {
             for (int colDelta = -1; colDelta <= 1; colDelta++) {
-                ChessBoard.addIfValid(kingMoves,currentlyOn,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, false, true, isWhite);
-                ChessBoard.addIfValid(kingMoves,currentlyOn,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, true, true, isWhite);
-                ChessBoard.addIfValid(kingMoves,currentlyOn,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, true, true, !isWhite);
+                ChessBoard.addUnified(kingMoves,currentlyOn,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, false, true, isWhite, false);
+                ChessBoard.addUnified(kingMoves,currentlyOn,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, true, true, isWhite, false);
+                ChessBoard.addUnified(kingMoves,currentlyOn,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, true, true, !isWhite, false);
             }
         }
         return kingMoves;
@@ -86,7 +76,7 @@ public class King extends Piece {
         HashMap<MovePair,ArrayList<MovePair>> kingMoves = new HashMap<>();
         for (int rowDelta = -1; rowDelta <= 1; rowDelta++) {
             for (int colDelta = -1; colDelta <= 1; colDelta++) {
-                ChessBoard.addRegardless(kingMoves,currentlyOn,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, true, false, isWhite, board);
+                ChessBoard.addUnified(kingMoves,currentlyOn,currentlyOn.row + rowDelta, currentlyOn.col + colDelta, true, false, isWhite, true,  board);
             }
         }
         return kingMoves;

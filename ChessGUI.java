@@ -30,29 +30,7 @@ public class ChessGUI extends JFrame {
                 JButton square = new JButton();
 
                 square.setFont(new Font("SansSerif", Font.PLAIN, 39));
-                if ((row + col) % 2 == 1) {
-                    square.setBackground(new Color(125, 148, 93));
-                } else {
-                    square.setBackground(new Color(238, 238, 213));
-                }
-                if (board.getSquare(row, col).getOccupied()) {
 
-                    ImageIcon icon = new ImageIcon("src/images/pieces/missingno.png");
-                    Piece piece = board.getSquare(row, col).getPiece();
-                    String color = piece.isWhite ? "white" : "black";
-                    String type = switch (piece.getType()) {
-                        case "Q" -> "queen";
-                        case "B" -> "bishop";
-                        case "K" -> "king";
-                        case "N" -> "knight";
-                        case "R" -> "rook";
-                        case "P" -> "pawn";
-                        default -> "missingno";
-                    };
-                    icon = new ImageIcon("src/images/pieces/" + color + type + ".png");
-                    square.setIcon(new ImageIcon(icon.getImage()
-                            .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
-                }
                 int finalRow = row;
                 int finalCol = col;
                 AtomicBoolean playerMoved = new AtomicBoolean(false);
@@ -71,7 +49,7 @@ public class ChessGUI extends JFrame {
                                 }
                             }
                         } else {
-                            ChessBoard.updateMoveSet();
+                            ChessBoard.updateMoveSet(clickedSquare.getPiece().isWhite);
                             // TODO: Look at this exception handling woo!!!
                             /*
                             Piece p;
@@ -84,7 +62,6 @@ public class ChessGUI extends JFrame {
                             }
 
                              */
-
 
                             if (!playerMoved.get()) {
                                 System.out.println("Clicked square: " + clickedSquare.row + ", " + clickedSquare.col);
@@ -112,15 +89,7 @@ public class ChessGUI extends JFrame {
                                 }
                                 clickedSquare = null;
                                 if (!promoting) {
-                                    for (int row2 = 0; row2 < 8; row2++) {
-                                        for (int col2 = 0; col2 < 8; col2++) {
-                                            if ((row2 + col2) % 2 == 1) {
-                                                buttons[row2][col2].setBackground(new Color(125, 148, 93));
-                                            } else {
-                                                buttons[row2][col2].setBackground(new Color(238, 238, 213));
-                                            }
-                                        }
-                                    }
+                                   setPiecesIconsToReality(board);
                                 }
                             }
                             if (playerMoved.get() && !promoting) {
@@ -133,275 +102,25 @@ public class ChessGUI extends JFrame {
 
                         }
                     } else {
+                        boolean correct = false;
                         if (finalRow == (promotingWhite ? 0 : 7) && finalCol == promotingCol) {
                             ChessBoard.promotePawn(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol),
                                     new Queen(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol), promotingWhite));
-                            buttons[(promotingWhite ? 0 : 7)][promotingCol].setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + (promotingWhite ? "white" : "black") + "queen" + ".png")).getImage()
-                                        .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
-                            Piece piece;
-                            String type;
-                            if (board.getSquareOccupied((promotingWhite ? 1 : 6), promotingCol)) {
-                                piece = board.getSquare((promotingWhite ? 1 : 6), promotingCol).getPiece();
-                                type = switch (piece.getType()) {
-                                    case "Q" -> "queen";
-                                    case "B" -> "bishop";
-                                    case "K" -> "king";
-                                    case "N" -> "knight";
-                                    case "R" -> "rook";
-                                    case "P" -> "pawn";
-                                    default -> "missingno";
-                                };
-                                buttons[(promotingWhite ? 1 : 6)][promotingCol].setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + (piece.isWhite ? "white" : "black") + type + ".png")).getImage()
-                                        .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
-                            } else {
-                                buttons[(promotingWhite ? 1 : 6)][promotingCol].setIcon(null);
-                            }
-                            if (board.getSquareOccupied((promotingWhite ? 2 : 5), promotingCol)) {
-                                piece = board.getSquare((promotingWhite ? 2 : 5), promotingCol).getPiece();
-                                type = switch (piece.getType()) {
-                                    case "Q" -> "queen";
-                                    case "B" -> "bishop";
-                                    case "K" -> "king";
-                                    case "N" -> "knight";
-                                    case "R" -> "rook";
-                                    case "P" -> "pawn";
-                                    default -> "missingno";
-                                };
-                                buttons[(promotingWhite ? 2 : 5)][promotingCol].setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + (piece.isWhite ? "white" : "black") + type + ".png")).getImage()
-                                        .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
-                            } else {
-                                buttons[(promotingWhite ? 2 : 5)][promotingCol].setIcon(null);
-                            }
-                            if (board.getSquareOccupied((promotingWhite ? 3 : 4), promotingCol)) {
-                                piece = board.getSquare((promotingWhite ? 3 : 4), promotingCol).getPiece();
-                                type = switch (piece.getType()) {
-                                    case "Q" -> "queen";
-                                    case "B" -> "bishop";
-                                    case "K" -> "king";
-                                    case "N" -> "knight";
-                                    case "R" -> "rook";
-                                    case "P" -> "pawn";
-                                    default -> "missingno";
-                                };
-                                buttons[(promotingWhite ? 3 : 4)][promotingCol].setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + (piece.isWhite ? "white" : "black") + type + ".png")).getImage()
-                                        .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
-                            } else {
-                                buttons[(promotingWhite ? 3 : 4)][promotingCol].setIcon(null);
-                            }
-                            promoting = false;
-                            playerMoved.set(true);
-                            board.computerMove(false, board.getLevel());
-                            for (int row2 = 0; row2 < 8; row2++) {
-                                for (int col2 = 0; col2 < 8; col2++) {
-                                    if ((row2 + col2) % 2 == 1) {
-                                        buttons[row2][col2].setBackground(new Color(125, 148, 93));
-                                    } else {
-                                        buttons[row2][col2].setBackground(new Color(238, 238, 213));
-                                    }
-                                }
-                            }
                         } else if (finalRow == (promotingWhite ? 1 : 6) && finalCol == promotingCol) {
                             ChessBoard.promotePawn(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol),
                                     new Knight(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol), promotingWhite));
-                            buttons[(promotingWhite ? 0 : 7)][promotingCol].setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + (promotingWhite ? "white" : "black") + "knight" + ".png")).getImage()
-                                    .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
-                            Piece piece;
-                            String type;
-                            if (board.getSquareOccupied((promotingWhite ? 1 : 6), promotingCol)) {
-                                piece = board.getSquare((promotingWhite ? 1 : 6), promotingCol).getPiece();
-                                type = switch (piece.getType()) {
-                                    case "Q" -> "queen";
-                                    case "B" -> "bishop";
-                                    case "K" -> "king";
-                                    case "N" -> "knight";
-                                    case "R" -> "rook";
-                                    case "P" -> "pawn";
-                                    default -> "missingno";
-                                };
-                                buttons[(promotingWhite ? 1 : 6)][promotingCol].setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + (piece.isWhite ? "white" : "black") + type + ".png")).getImage()
-                                        .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
-                            } else {
-                                buttons[(promotingWhite ? 1 : 6)][promotingCol].setIcon(null);
-                            }
-                            if (board.getSquareOccupied((promotingWhite ? 2 : 5), promotingCol)) {
-                                piece = board.getSquare((promotingWhite ? 2 : 5), promotingCol).getPiece();
-                                type = switch (piece.getType()) {
-                                    case "Q" -> "queen";
-                                    case "B" -> "bishop";
-                                    case "K" -> "king";
-                                    case "N" -> "knight";
-                                    case "R" -> "rook";
-                                    case "P" -> "pawn";
-                                    default -> "missingno";
-                                };
-                                buttons[(promotingWhite ? 2 : 5)][promotingCol].setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + (piece.isWhite ? "white" : "black") + type + ".png")).getImage()
-                                        .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
-                            } else {
-                                buttons[(promotingWhite ? 2 : 5)][promotingCol].setIcon(null);
-                            }
-                            if (board.getSquareOccupied((promotingWhite ? 3 : 4), promotingCol)) {
-                                piece = board.getSquare((promotingWhite ? 3 : 4), promotingCol).getPiece();
-                                type = switch (piece.getType()) {
-                                    case "Q" -> "queen";
-                                    case "B" -> "bishop";
-                                    case "K" -> "king";
-                                    case "N" -> "knight";
-                                    case "R" -> "rook";
-                                    case "P" -> "pawn";
-                                    default -> "missingno";
-                                };
-                                buttons[(promotingWhite ? 3 : 4)][promotingCol].setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + (piece.isWhite ? "white" : "black") + type + ".png")).getImage()
-                                        .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
-                            } else {
-                                buttons[(promotingWhite ? 3 : 4)][promotingCol].setIcon(null);
-                            }
-                            promoting = false;
-                            playerMoved.set(true);
-                            board.computerMove(false, board.getLevel());
-                            for (int row2 = 0; row2 < 8; row2++) {
-                                for (int col2 = 0; col2 < 8; col2++) {
-                                    if ((row2 + col2) % 2 == 1) {
-                                        buttons[row2][col2].setBackground(new Color(125, 148, 93));
-                                    } else {
-                                        buttons[row2][col2].setBackground(new Color(238, 238, 213));
-                                    }
-                                }
-                            }
-
                         } else if (finalRow == (promotingWhite ? 2 : 5) && finalCol == promotingCol) {
                             ChessBoard.promotePawn(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol),
                                     new Rook(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol), promotingWhite));
-                            buttons[(promotingWhite ? 0 : 7)][promotingCol].setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + (promotingWhite ? "white" : "black") + "rook" + ".png")).getImage()
-                                    .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
-                            Piece piece;
-                            String type;
-                            if (board.getSquareOccupied((promotingWhite ? 1 : 6), promotingCol)) {
-                                piece = board.getSquare((promotingWhite ? 1 : 6), promotingCol).getPiece();
-                                type = switch (piece.getType()) {
-                                    case "Q" -> "queen";
-                                    case "B" -> "bishop";
-                                    case "K" -> "king";
-                                    case "N" -> "knight";
-                                    case "R" -> "rook";
-                                    case "P" -> "pawn";
-                                    default -> "missingno";
-                                };
-                                buttons[(promotingWhite ? 1 : 6)][promotingCol].setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + (piece.isWhite ? "white" : "black") + type + ".png")).getImage()
-                                        .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
-                            } else {
-                                buttons[(promotingWhite ? 1 : 6)][promotingCol].setIcon(null);
-                            }
-                            if (board.getSquareOccupied((promotingWhite ? 2 : 5), promotingCol)) {
-                                piece = board.getSquare((promotingWhite ? 2 : 5), promotingCol).getPiece();
-                                type = switch (piece.getType()) {
-                                    case "Q" -> "queen";
-                                    case "B" -> "bishop";
-                                    case "K" -> "king";
-                                    case "N" -> "knight";
-                                    case "R" -> "rook";
-                                    case "P" -> "pawn";
-                                    default -> "missingno";
-                                };
-                                buttons[(promotingWhite ? 2 : 5)][promotingCol].setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + (piece.isWhite ? "white" : "black") + type + ".png")).getImage()
-                                        .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
-                            } else {
-                                buttons[(promotingWhite ? 2 : 5)][promotingCol].setIcon(null);
-                            }
-                            if (board.getSquareOccupied((promotingWhite ? 3 : 4), promotingCol)) {
-                                piece = board.getSquare((promotingWhite ? 3 : 4), promotingCol).getPiece();
-                                type = switch (piece.getType()) {
-                                    case "Q" -> "queen";
-                                    case "B" -> "bishop";
-                                    case "K" -> "king";
-                                    case "N" -> "knight";
-                                    case "R" -> "rook";
-                                    case "P" -> "pawn";
-                                    default -> "missingno";
-                                };
-                                buttons[(promotingWhite ? 3 : 4)][promotingCol].setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + (piece.isWhite ? "white" : "black") + type + ".png")).getImage()
-                                        .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
-                            } else {
-                                buttons[(promotingWhite ? 3 : 4)][promotingCol].setIcon(null);
-                            }
-                            promoting = false;
-                            playerMoved.set(true);
-                            board.computerMove(false, board.getLevel());
-                            for (int row2 = 0; row2 < 8; row2++) {
-                                for (int col2 = 0; col2 < 8; col2++) {
-                                    if ((row2 + col2) % 2 == 1) {
-                                        buttons[row2][col2].setBackground(new Color(125, 148, 93));
-                                    } else {
-                                        buttons[row2][col2].setBackground(new Color(238, 238, 213));
-                                    }
-                                }
-                            }
                         } else if (finalRow == (promotingWhite ? 3 : 4) && finalCol == promotingCol) {
                             ChessBoard.promotePawn(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol),
                                     new Bishop(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol), promotingWhite));
-                            buttons[(promotingWhite ? 0 : 7)][promotingCol].setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + (promotingWhite ? "white" : "black") + "bishop" + ".png")).getImage()
-                                    .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
-                            Piece piece;
-                            String type;
-                            if (board.getSquareOccupied((promotingWhite ? 1 : 6), promotingCol)) {
-                                piece = board.getSquare((promotingWhite ? 1 : 6), promotingCol).getPiece();
-                                type = switch (piece.getType()) {
-                                    case "Q" -> "queen";
-                                    case "B" -> "bishop";
-                                    case "K" -> "king";
-                                    case "N" -> "knight";
-                                    case "R" -> "rook";
-                                    case "P" -> "pawn";
-                                    default -> "missingno";
-                                };
-                                buttons[(promotingWhite ? 1 : 6)][promotingCol].setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + (piece.isWhite ? "white" : "black") + type + ".png")).getImage()
-                                        .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
-                            } else {
-                                buttons[(promotingWhite ? 1 : 6)][promotingCol].setIcon(null);
-                            }
-                            if (board.getSquareOccupied((promotingWhite ? 2 : 5), promotingCol)) {
-                                piece = board.getSquare((promotingWhite ? 2 : 5), promotingCol).getPiece();
-                                type = switch (piece.getType()) {
-                                    case "Q" -> "queen";
-                                    case "B" -> "bishop";
-                                    case "K" -> "king";
-                                    case "N" -> "knight";
-                                    case "R" -> "rook";
-                                    case "P" -> "pawn";
-                                    default -> "missingno";
-                                };
-                                buttons[(promotingWhite ? 2 : 5)][promotingCol].setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + (piece.isWhite ? "white" : "black") + type + ".png")).getImage()
-                                        .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
-                            } else {
-                                buttons[(promotingWhite ? 2 : 5)][promotingCol].setIcon(null);
-                            }
-                            if (board.getSquareOccupied((promotingWhite ? 3 : 4), promotingCol)) {
-                                piece = board.getSquare((promotingWhite ? 3 : 4), promotingCol).getPiece();
-                                type = switch (piece.getType()) {
-                                    case "Q" -> "queen";
-                                    case "B" -> "bishop";
-                                    case "K" -> "king";
-                                    case "N" -> "knight";
-                                    case "R" -> "rook";
-                                    case "P" -> "pawn";
-                                    default -> "missingno";
-                                };
-                                buttons[(promotingWhite ? 3 : 4)][promotingCol].setIcon(new ImageIcon((new ImageIcon("src/images/pieces/" + (piece.isWhite ? "white" : "black") + type + ".png")).getImage()
-                                        .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
-                            } else {
-                                buttons[(promotingWhite ? 3 : 4)][promotingCol].setIcon(null);
-                            }
+                        }
+                        if (correct) {
+                            setPiecesIconsToReality(board);
                             promoting = false;
                             playerMoved.set(true);
                             board.computerMove(false, board.getLevel());
-                            for (int row2 = 0; row2 < 8; row2++) {
-                                for (int col2 = 0; col2 < 8; col2++) {
-                                    if ((row2 + col2) % 2 == 1) {
-                                        buttons[row2][col2].setBackground(new Color(125, 148, 93));
-                                    } else {
-                                        buttons[row2][col2].setBackground(new Color(238, 238, 213));
-                                    }
-                                }
-                            }
                         }
                     }
                 });
@@ -409,6 +128,7 @@ public class ChessGUI extends JFrame {
                 chessPanel.add(square);
             }
         }
+        setPiecesIconsToReality(board);
 
         add(chessPanel);
 
@@ -417,7 +137,35 @@ public class ChessGUI extends JFrame {
             createFog(ChessBoard.getVisibleSquares(true));
         }
     }
+    public void setPiecesIconsToReality(ChessBoard board) {
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                if ((row + col) % 2 == 1) {
+                    buttons[row][col].setBackground(new Color(125, 148, 93));
+                } else {
+                    buttons[row][col].setBackground(new Color(238, 238, 213));
+                }
+                if (board.getSquare(row, col).getOccupied()) {
 
+                    ImageIcon icon = new ImageIcon("src/images/pieces/missingno.png");
+                    Piece piece = board.getSquare(row, col).getPiece();
+                    String color = piece.isWhite ? "white" : "black";
+                    String type = switch (piece.getType()) {
+                        case "Q" -> "queen";
+                        case "B" -> "bishop";
+                        case "K" -> "king";
+                        case "N" -> "knight";
+                        case "R" -> "rook";
+                        case "P" -> "pawn";
+                        default -> "missingno";
+                    };
+                    icon = new ImageIcon("src/images/pieces/" + color + type + ".png");
+                    buttons[row][col].setIcon(new ImageIcon(icon.getImage()
+                            .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
+                }
+            }
+        }
+    }
     public JButton getButton(int x, int y) {
         return buttons[x][y];
     }

@@ -296,7 +296,7 @@ abstract public class Piece {
     }
 
     public ArrayList<Square> getUninterruptedLine(int dRow, int dCol) {
-        ArrayList<Square> squares = new ArrayList<Square>();
+        ArrayList<Square> squares = new ArrayList<>();
         int x = currentlyOn.row + dRow;
         int y = currentlyOn.col + dCol;
         while (x >= 0 && x < 8 && y >= 0 && y < 8) {
