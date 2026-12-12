@@ -1,5 +1,9 @@
 import java.util.Objects;
 
+/**
+ * A Class made to represent a move from one square to another, allows for checking if two moves are equivalent by seeing if the coordinates
+ * of the from square and the to square match. Also has a hashcode function that combines hashes from from and to to allow for the possible moves hashmap
+ */
 public class MovePair {
     public Square from;
     public Square to;

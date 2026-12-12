@@ -20,6 +20,13 @@ public class ChessGame {
         returnToTitle();
     }
 
+    /**
+     * Starts the game against the computer at the level you choose to play at. Also allows for you to select the gamemode.
+     * @param level The level the chess computer is at
+     * @param g1 if you are doing gamemode 1
+     * @param g2 if you are doing gamemode 2
+     * @param g3 if you are doing gamemode 3
+     */
     public static void startGame(int level, boolean g1, boolean g2, boolean g3) {
         chess960 = g1;
         fogOfWar = g2;
@@ -39,6 +46,9 @@ public class ChessGame {
         cGUI.setVisible(true);
     }
 
+    /**
+     * Returns the user to the title due to the game ending. Removes the board gui and adds the title screen ui. (allowing to start a new game)
+     */
     public static void returnToTitle() {
         SwingUtilities.invokeLater(() -> {
 

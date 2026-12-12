@@ -8,6 +8,9 @@ public class TitleScreen extends JFrame {
     private boolean fogOfWar = false;
     private boolean superPieces = false;
 
+    /**
+     * The setup for the title screen of the application. Allows for gamemode and bot difficulty selection, once difficulty is clicked you are sent to a gamemode
+     */
     public TitleScreen() {
         setTitle("Chess");
         setSize(600, 650);

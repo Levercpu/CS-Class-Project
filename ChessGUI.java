@@ -34,12 +34,19 @@ public class ChessGUI extends JFrame {
 
                 int finalRow = row;
                 int finalCol = col;
+                /*
+                Adds action listers to the buttons using lambda expression.
+                 */
                 square.addActionListener(e -> {
                     if (ChessBoard.isGameEnded()) {
                         return;
                     }
-
+                    /*
+                    Normal path if not promoting
+                     */
                     if (!promoting) {
+                        // if you havent clicked a square yet, your clicked square will be set to the square you just click, and the moves you can make
+                        // will be highlighted in blue, and the captures you can make will be highlighted in red.
                         if (clickedSquare == null) {
                             Square boardSquare = ChessBoard.getSquare(finalRow, finalCol);
                             if (boardSquare.getOccupied() && boardSquare.getPiece().isWhite) {
@@ -53,13 +60,16 @@ public class ChessGUI extends JFrame {
                                 }
                             }
                         } else {
+                            // If a clicked square was already set(this is your second move, the button will attempt to make an actual move)
+                            // it updates the movest, and attempts the move of the array (converted from arraylist) referenced by the movepair (from,to) or 1st to 2nd square
                             ChessBoard.updateMoveSet();
                             boolean white = clickedSquare.getPiece().isWhite;
                             boolean moved = ChessBoard.attemptMove(
                                     ChessBoard.getMoves(new MovePair(clickedSquare, ChessBoard.getSquare(finalRow, finalCol)))
                                             .toArray(MovePair[]::new));
                             clickedSquare = null;
-
+                            // this is to check if you just pushed a pawn to the row where it would be promoted.
+                            // if this happens it sets the icons of the 4 pieces in the same column to the 4 pieces it can promote to, and highlights them green.
                             if (moved && ((white && finalRow == 0) || (!white && finalRow == 7))
                                     && ChessBoard.getSquare(finalRow, finalCol).getPiece() instanceof Pawn) {
                                 promoting = true;
@@ -96,6 +106,8 @@ public class ChessGUI extends JFrame {
                                 }
                             }
                         }
+                        // executed if you are promoting, realizes what piece you selected based on the square you clicked,
+                        // and promotes the pawn to this piece
                     } else {
                         boolean correct = false;
                         Square promoSquare = ChessBoard.getSquare(promotingWhite ? 0 : 7, promotingCol);
@@ -112,7 +124,7 @@ public class ChessGUI extends JFrame {
                             ChessBoard.promotePawn(promoSquare, new Bishop(null, promotingWhite));
                             correct = true;
                         }
-
+                        // if you ended up actually selecting a piece to promote to, it lets the computer play and refreshes the board
                         if (correct) {
                             promoting = false;
                             refreshBoard();
@@ -160,6 +172,12 @@ public class ChessGUI extends JFrame {
             createFog(ChessBoard.getVisibleSquares(true));
         }
     }
+
+    /**
+     * Updates all the squares to reset them to black and white coloring (removing blue,green,red) and so the piece icons match the actual board
+     * (to get rid of promotion artifacts)
+     * @param board the current ChessBoard setup from which icons are generated.
+     */
     public void setPiecesIconsToReality(ChessBoard board) {
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
@@ -195,6 +213,9 @@ public class ChessGUI extends JFrame {
         return buttons[x][y];
     }
 
+    /**
+     * Refreshes the board, sets the square to null, and updates pieces and background. Might be redundant.
+     */
     public void refreshBoard() {
         clickedSquare = null;
         for (int row = 0; row < 8; row++) {
@@ -229,6 +250,9 @@ public class ChessGUI extends JFrame {
         }
     }
 
+    /**
+     * Refreshes the history of moves after (called after a moe is made to append it)
+     */
     public void refreshMoveHistory() {
         moveHistoryTree.setModel(new javax.swing.tree.DefaultTreeModel(ChessBoard.getMoveHistoryTree()));
         for (int row = 0; row < moveHistoryTree.getRowCount(); row++) {
@@ -236,6 +260,11 @@ public class ChessGUI extends JFrame {
         }
     }
 
+    /**
+     * Visual effect triggered once game ended. Plays a sound, shows a popup and returns to title screen
+     * @param WinOrDraw whether the game was ended in a win (true) or a draw (false)
+     * @param whiteWin if white won (only used if not a draw, otherwise you can set any value as placeholder)
+     */
     public void gameEnd(boolean WinOrDraw, boolean whiteWin) {
         System.out.println("Playing we!");
         if (WinOrDraw) {
@@ -252,6 +281,10 @@ public class ChessGUI extends JFrame {
         ChessGame.returnToTitle();
     }
 
+    /**
+     * Plays a sound from a filepath
+     * @param filePath
+     */
     public static void playSound(String filePath) {
         try {
             AudioInputStream audio = AudioSystem.getAudioInputStream(new File(filePath));
@@ -263,6 +296,10 @@ public class ChessGUI extends JFrame {
         }
     }
 
+    /**
+     * Creates visual fog by obscuring squares you are unable to see to set up for the fog of war gamemode
+     * @param squares an array of booleans for what squares are visible or not.
+     */
     public static void createFog(boolean[][] squares) {
         for (int i = 0; i < 8; i++) {
             for (int j = 0; j < 8; j++) {
