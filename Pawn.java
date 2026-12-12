@@ -90,10 +90,11 @@ public class Pawn extends Piece {
         return validPawnMoves;
     }
 
-    /** LEEEVVVV HELLPPPPP
-     * @param board
-     * @param validPawnMoves
-     * @param colDel
+    /** Checks if en passant is possible on a board and appends it to valid pawn moves. It does this by checking if an adjacent push of opposite color has just moved,
+     * if its landing isnt occupied.
+     * @param board the board upon which you are checking en passant
+     * @param validPawnMoves the hashmap you are appending it to
+     * @param colDel the column delta (if you are looking for en passant to left or right)
      */
     private void enPassant(Square[][] board, HashMap<MovePair, ArrayList<MovePair>> validPawnMoves, int colDel) {
         int targetCol = currentlyOn.col + colDel;
