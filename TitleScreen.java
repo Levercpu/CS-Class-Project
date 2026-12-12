@@ -39,18 +39,14 @@ public class TitleScreen extends JFrame {
         fogToggle.setAlignmentX(Component.CENTER_ALIGNMENT);
         fogToggle.setFocusPainted(false);
 
-        fogToggle.addActionListener(e -> {
-            fogOfWar = fogToggle.isSelected();
-        });
+        fogToggle.addActionListener(e -> fogOfWar = fogToggle.isSelected());
 
         JToggleButton superPiecesToggle = new JToggleButton("SUPERPIECES");
         superPiecesToggle.setFont(new Font("Arial", Font.BOLD, 18));
         superPiecesToggle.setAlignmentX(Component.CENTER_ALIGNMENT);
         superPiecesToggle.setFocusPainted(false);
 
-        superPiecesToggle.addActionListener(e -> {
-            superPieces = superPiecesToggle.isSelected();
-        });
+        superPiecesToggle.addActionListener(e -> superPieces = superPiecesToggle.isSelected());
 
         JButton noob = new JButton("NOOB");
         noob.setFont(new Font("Arial", Font.BOLD, 24));
@@ -110,7 +106,7 @@ public class TitleScreen extends JFrame {
         panel.add(Box.createRigidArea(new Dimension(0, 5)));
         panel.add(fogToggle);
         panel.add(Box.createRigidArea(new Dimension(0, 5)));
-        panel.add(superPiecesToggle);
+        // panel.add(superPiecesToggle);
 
         panel.add(Box.createRigidArea(new Dimension(0, 25)));
 
