@@ -165,6 +165,20 @@ public class ChessBoard implements Iterable<Square> {
         return treeNode;
     }
 
+    private static ArrayList<Piece> whitePieces = new ArrayList<Piece>();
+    private static ArrayList<Piece> blackPieces = new ArrayList<Piece>();
+    public static void addToWhitePieces(Piece p) {
+        whitePieces.add(p);
+    }
+    public static void addToBlockPieces(Piece p) {
+        blackPieces.add(p);
+    }
+    public static void removeFromWhitePieces(Piece p) {
+        whitePieces.remove(p);
+    }
+    public static void removeFromBlackPieces(Piece p) {
+        blackPieces.remove(p);
+    }
     static {
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
@@ -203,13 +217,16 @@ public class ChessBoard implements Iterable<Square> {
         }
     }
 
-    public static void updateMoveSet() {
+    public static void updateMoveSet(boolean isWhite) {
         possibleMoves.clear();
         for (Square[] row : chessBoard) {
             for (Square square : row) {
                 if (square.getOccupied()) {
                     possibleMoves.putAll(square.getPiece().getValidMoves());
                     possibleMoves.putAll(square.getPiece().getValidCaptures());
+                    if (square.getPiece().isWhite != isWhite) {
+                        square.getPiece().justMadeFirstMove = false;
+                    }
                 }
             }
         }
@@ -230,44 +247,23 @@ public class ChessBoard implements Iterable<Square> {
                 && (!wantOccupied || isWhite != getSquare(row, col).getPiece().isWhite);
     }
 
-    public static boolean isValidSquareCoords(Square square, boolean wantOccupied, boolean okayIfAttacked,
-            boolean isWhite) {
-        return isValidSquareCoords(square.row, square.col, wantOccupied, okayIfAttacked, isWhite);
-    }
 
-    public static void addIfValid(HashMap<MovePair, ArrayList<MovePair>> list, Square currentlyOn, int row, int col,
+    public static void addUnified(HashMap<MovePair, ArrayList<MovePair>> list, Square currentlyOn, int row, int col,
             boolean wantOccupied,
-            boolean okayIfAttacked, boolean isWhite) {
+            boolean okayIfAttacked, boolean isWhite, boolean okayInCheck, Square[][] board) {
         if (isValidSquareCoords(row, col, wantOccupied, okayIfAttacked, isWhite)
-                && currentlyOn.getPiece().moveViable(getSquare(row, col))) { // todo: new lookie here
-            ArrayList<MovePair> arrayList = new ArrayList<>();
-            arrayList.add(new MovePair(currentlyOn, ChessBoard.getSquare(row, col)));
-            list.put(new MovePair(currentlyOn, ChessBoard.getSquare(row, col)), arrayList);
-        }
-    }
-
-    public static void addRegardless(HashMap<MovePair, ArrayList<MovePair>> list, Square currentlyOn, int row, int col,
-            boolean wantOccupied,
-            boolean okayIfAttacked, boolean isWhite, Square[][] board) {
-        if (row <= 7 && row >= 0 && col <= 7 && col >= 0 && board[row][col].getOccupied() == wantOccupied
-                && (!wantOccupied || isWhite != board[row][col].getPiece().isWhite)) {
+                && (okayInCheck || currentlyOn.getPiece().moveViable(board[row][col]))) {
             ArrayList<MovePair> arrayList = new ArrayList<>();
             arrayList.add(new MovePair(currentlyOn, board[row][col]));
             list.put(new MovePair(currentlyOn, board[row][col]), arrayList);
         }
-
     }
 
-    public static void addIfValid(HashMap<MovePair, ArrayList<MovePair>> list, Square currentlyOn, Square square,
-            boolean wantOccupied, boolean okayIfAttacked,
-            boolean isWhite) {
-        if (isValidSquareCoords(square, wantOccupied, okayIfAttacked, isWhite)) {
-            ArrayList<MovePair> arrayList = new ArrayList<>();
-            arrayList.add(new MovePair(currentlyOn, square));
-            list.put(new MovePair(currentlyOn, square), arrayList);
-        }
+    public static void addUnified(HashMap<MovePair, ArrayList<MovePair>> list, Square currentlyOn, int row, int col,
+            boolean wantOccupied,
+                                  boolean okayIfAttacked, boolean isWhite, boolean okayInCheck) {
+        addUnified(list,currentlyOn,row,col,wantOccupied,okayIfAttacked,isWhite,true,chessBoard);
     }
-
     public static boolean getSquareOccupied(int row, int col) {
         return chessBoard[row][col].getOccupied();
     }
@@ -281,20 +277,8 @@ public class ChessBoard implements Iterable<Square> {
     }
 
     public static boolean isAttacked(Square square, boolean whitePlayer) {
-        for (Square[] row : chessBoard) {
-            for (Square sq : row) {
-                if (!sq.equals(square)) {
-                    if (sq.getOccupied()) {
-                        Piece p = sq.getPiece();
-                        if (p.isWhite != whitePlayer
-                                && p.getValidCaptures().containsKey(new MovePair(p.currentlyOn, square))) {
-                            return true;
-                        }
-                    }
-                }
-            }
-        }
-        return false;
+        return isAttacked(square, whitePlayer
+                                , chessBoard);
     }
 
     public static boolean isAttacked(Square square, boolean whitePlayer, Square[][] board) {
@@ -341,10 +325,9 @@ public class ChessBoard implements Iterable<Square> {
         }
         return false;
     }
-
-    public static boolean isCheck(boolean whitePlayer) {
+    public static Square getKingSquare(boolean whitePlayer) {
         Square kingSquare = null; // yeah so the chess board doesn't know where the king is so it has to search
-                                  // for it every time
+        // for it every time
 
         for (Square[] row : chessBoard) {
             for (Square sq : row) {
@@ -356,27 +339,16 @@ public class ChessBoard implements Iterable<Square> {
                 }
             }
         }
-        if (kingSquare == null) {
-            return false;
-        }
-        return isAttacked(kingSquare, whitePlayer);
+        return null;
+    }
+
+    public static boolean isCheck(boolean whitePlayer) {
+        return isCheck(whitePlayer, chessBoard);
     }
 
     // TODO: new thing look
     public static boolean isCheck(boolean whitePlayer, Square[][] board) {
-        Square kingSquare = null; // yeah so the chess board doesn't know where the king is so it has to search
-        // for it every time
-
-        for (Square[] row : board) {
-            for (Square sq : row) {
-                if (sq.getOccupied()) {
-                    if (sq.getPiece() instanceof King
-                            && (whitePlayer ? sq.getPiece().isWhite : !sq.getPiece().isWhite)) {
-                        kingSquare = sq;
-                    }
-                }
-            }
-        }
+        Square kingSquare = getKingSquare(whitePlayer);
         if (kingSquare == null) {
             return false;
         }
@@ -478,19 +450,7 @@ public class ChessBoard implements Iterable<Square> {
     }
 
     public static boolean isCheckmate(boolean whitePlayer) {
-        Square kingSquare = null; // yeah so the chess board doesn't know where the king is so it has to search
-                                  // for it every time
-
-        for (Square[] row : chessBoard) {
-            for (Square sq : row) {
-                if (sq.getOccupied()) {
-                    if (sq.getPiece() instanceof King
-                            && (whitePlayer ? sq.getPiece().isWhite : !sq.getPiece().isWhite)) {
-                        kingSquare = sq;
-                    }
-                }
-            }
-        }
+        Square kingSquare = getKingSquare(whitePlayer);
         if (kingSquare == null) {
             return false;
         }
@@ -546,27 +506,13 @@ public class ChessBoard implements Iterable<Square> {
         return true;
     }
 
-    public static boolean attemptMove(MovePair... moves) {
-        if (moves.length == 0) {
+    public static boolean attemptMove(MovePair ... moves) {
+        if (moves.length != 0) {
+            printBoard();
+        } else {
             return false;
         }
         BoardState beforeMove = new BoardState();
-        for (Square[] row : chessBoard) {
-            for (Square s : row) {
-                if (s.getOccupied()) {
-                    System.out.print(s.getPiece().getType() + ((s.getPiece().isWhite ? "w" : "b")));
-                    if (s.getPiece().isWhite != moves[0].from.getPiece().isWhite) {
-                        s.getPiece().justMadeFirstMove = false;
-                    }
-                } else {
-                    System.out.print("XX");
-                }
-                System.out.print(" ");
-            }
-            System.out.println();
-            System.out.println();
-            System.out.println();
-        }
         boolean gameOver = false;
         System.out.println("Length:" + moves.length);
         for (MovePair pair : moves) {
@@ -608,12 +554,20 @@ public class ChessBoard implements Iterable<Square> {
             ChessGame.getGUI().getButton(piece.currentlyOn.row, piece.currentlyOn.col).setIcon(null);
             if (to.getOccupied()) {
                 ChessGUI.playSound("src/sfx/capture.wav");
+                if (to.getPiece().isWhite) {
+                    whitePieces.remove(to.getPiece());
+                }
+                else {
+                    blackPieces.remove(to.getPiece());
+                }
                 if (to.getPiece().type.equals("K")) {
                     gameOver = true;
                 }
             }
-
             piece.moveTo(to);
+
+
+
             ImageIcon icon = new ImageIcon("src/images/pieces/missingno.png");
             String color = piece.isWhite ? "white" : "black";
             String type = switch (piece.getType()) {
@@ -628,6 +582,24 @@ public class ChessBoard implements Iterable<Square> {
             icon = new ImageIcon("src/images/pieces/" + color + type + ".png");
             ChessGame.getGUI().getButton(piece.currentlyOn.row, piece.currentlyOn.col)
                     .setIcon(new ImageIcon(icon.getImage().getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
+            boolean isCornered = true; // TODO: not actually todo but this is new
+            for (Piece p : piece.isWhite ? blackPieces : whitePieces) {
+                Collection<ArrayList<MovePair>> a = new ArrayList<>(p.getValidMoves().values());
+                a.addAll(p.getValidCaptures().values());
+                for (ArrayList<MovePair> cPrevention : a) { // cPrevention for checkmate prevention
+                    if (p.moveViableHash(cPrevention)) {
+                        isCornered = false;
+                    }
+                }
+            }
+            if (isCornered) {
+                if (isCheck(!piece.isWhite)) {
+                    ChessGame.getGUI().gameEnd(true, whiteTurnToMove);
+                }
+                else {
+                    ChessGame.getGUI().gameEnd(false, true);
+                }
+            }
 
         }
         whiteTurnToMove = !whiteTurnToMove;
@@ -653,11 +625,18 @@ public class ChessBoard implements Iterable<Square> {
         if (checkThreeMoveRule() || counter > 50) {
             ChessGame.getGUI().gameEnd(false, true);
         }
+        printBoard();
+        counter++;
+
+        return true;
+
+    }
+    public static void printBoard() {
         for (Square[] row : chessBoard) {
             for (Square s : row) {
-                if (s.getOccupied())
+                if (s.getOccupied()) {
                     System.out.print(s.getPiece().getType() + ((s.getPiece().isWhite ? "w" : "b")));
-                else {
+                } else {
                     System.out.print("XX");
                 }
                 System.out.print(" ");
@@ -666,15 +645,22 @@ public class ChessBoard implements Iterable<Square> {
             System.out.println();
             System.out.println();
         }
-        counter++;
-
-        return true;
-
     }
-
     public static void promotePawn(Square on, Piece to) {
+        if (on.getPiece().isWhite) {
+            whitePieces.remove(on.getPiece());
+        }
+        else {
+            blackPieces.remove(on.getPiece());
+        }
         on.getPiece().currentlyOn = null;
         on.setPiece(to);
+        if (to.isWhite) {
+            whitePieces.add(to);
+        }
+        else {
+            blackPieces.add(to);
+        }
         on.getPiece().currentlyOn = on;
     }
 
@@ -731,6 +717,17 @@ public class ChessBoard implements Iterable<Square> {
         chessBoard[7][numbers.get(5)].setPiece(new Bishop(getSquare(7, numbers.get(5)), true));
         chessBoard[7][numbers.get(6)].setPiece(new Knight(getSquare(7, numbers.get(6)), true));
         chessBoard[7][numbers.get(7)].setPiece(new Rook(getSquare(7, numbers.get(7)), true));
+        for (int y = 0; y < 2; y++) {
+            for (int x = 0; x < 8; x++) {
+                blackPieces.add(chessBoard[y][x].getPiece());
+            }
+        }
+        for (int y = 7; y > 5; y--) {
+            for (int x = 0; x < 8; x++) {
+                whitePieces.add(chessBoard[y][x].getPiece());
+            }
+        }
+
     }
 
     public int getLevel() {
@@ -784,28 +781,15 @@ public class ChessBoard implements Iterable<Square> {
 
         char symbol;
         System.out.println("Piece type: " + piece.getType());
-        switch (piece.getType()) {
-            case "K":
-                symbol = 'k';
-                break;
-            case "Q":
-                symbol = 'q';
-                break;
-            case "R":
-                symbol = 'r';
-                break;
-            case "B":
-                symbol = 'b';
-                break;
-            case "N":
-                symbol = 'n';
-                break;
-            case "P":
-                symbol = 'p';
-                break;
-            default:
-                throw new IllegalArgumentException("Unknown piece type");
-        }
+        symbol = switch (piece.getType()) {
+            case "K" -> 'k';
+            case "Q" -> 'q';
+            case "R" -> 'r';
+            case "B" -> 'b';
+            case "N" -> 'n';
+            case "P" -> 'p';
+            default -> throw new IllegalArgumentException("Unknown piece type");
+        };
 
         return piece.isWhite
                 ? Character.toUpperCase(symbol)
@@ -822,37 +806,35 @@ public class ChessBoard implements Iterable<Square> {
         try {
             String bestMove = ChessGame.engine.getBestMove(fen, engineLevel);
             System.out.println(getSquare(bestMove.charAt(0) - 'a', (bestMove.charAt(1) - 'a' + '0')).getPiece());
-            updateMoveSet();
+            updateMoveSet(isWhite);
             attemptMove(ChessBoard.getMoves(new MovePair(
                     getSquare((8 - (bestMove.charAt(1) - '0')), (bestMove.charAt(0) - 'a')),
                     getSquare(8 - (bestMove.charAt(3) - '0'), (bestMove.charAt(2) - 'a')))).toArray(MovePair[]::new));
             if (bestMove.length() > 4) {
                 Piece piece;
-                String type;
-                switch (bestMove.charAt(4)) {
-                    case 'q':
+                String type = switch (bestMove.charAt(4)) {
+                    case 'q' -> {
                         piece = new Queen(getSquare(8 - (bestMove.charAt(3) - '0'), (bestMove.charAt(2) - 'a')),
                                 isWhite);
-                        type = "queen";
-                        break;
-                    case 'r':
+                        yield "queen";
+                    }
+                    case 'r' -> {
                         piece = new Rook(getSquare(8 - (bestMove.charAt(3) - '0'), (bestMove.charAt(2) - 'a')),
                                 isWhite);
-                        type = "rook";
-                        break;
-                    case 'b':
+                        yield "rook";
+                    }
+                    case 'b' -> {
                         piece = new Bishop(getSquare(8 - (bestMove.charAt(3) - '0'), (bestMove.charAt(2) - 'a')),
                                 isWhite);
-                        type = "bishop";
-                        break;
-                    case 'n':
+                        yield "bishop";
+                    }
+                    case 'n' -> {
                         piece = new Knight(getSquare(8 - (bestMove.charAt(3) - '0'), (bestMove.charAt(2) - 'a')),
                                 isWhite);
-                        type = "knight";
-                        break;
-                    default:
-                        throw new IllegalArgumentException("Unknown piece type");
-                }
+                        yield "knight";
+                    }
+                    default -> throw new IllegalArgumentException("Unknown piece type");
+                };
                 promotePawn(getSquare(8 - (bestMove.charAt(3) - '0'), (bestMove.charAt(2) - 'a')), piece);
                 ChessGame.getGUI().getButton(8 - (bestMove.charAt(3) - '0'), (bestMove.charAt(2) - 'a'))
                         .setIcon(new ImageIcon(

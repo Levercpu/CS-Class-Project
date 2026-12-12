@@ -65,7 +65,7 @@ abstract public class Piece implements PieceMovement {
         for (int i = currentlyOn.row - 1; i >= 0; i--) {
             if (ChessBoard.getSquareOccupied(i, currentlyOn.col))
                 break;
-            if (!moveViable(ChessBoard.getSquare(i, currentlyOn.col)))
+            if (!moveViable(ChessBoard.getSquare(i, currentlyOn.col))) // technically should make not break and instead just skip this specific iteration
                 break;
             ArrayList<MovePair> arrayList = new ArrayList<>();
             arrayList.add(new MovePair(currentlyOn,ChessBoard.getSquare(i, currentlyOn.col)));
@@ -296,7 +296,7 @@ abstract public class Piece implements PieceMovement {
     }
 
     public ArrayList<Square> getUninterruptedLine(int dRow, int dCol) {
-        ArrayList<Square> squares = new ArrayList<Square>();
+        ArrayList<Square> squares = new ArrayList<>();
         int x = currentlyOn.row + dRow;
         int y = currentlyOn.col + dCol;
         while (x >= 0 && x < 8 && y >= 0 && y < 8) {
@@ -314,6 +314,21 @@ abstract public class Piece implements PieceMovement {
             }
         }
         board[currentlyOn.row][currentlyOn.col].getPiece().moveTo(board[s.row][s.col]);
+        if (ChessBoard.isCheck(isWhite, board)) {
+            return false;
+        }
+        return true;
+    }
+    public boolean moveViableHash(ArrayList<MovePair> moves) {
+        Square[][] board = new Square[8][8];
+        for (Square[] row : ChessBoard.getBoard) {
+            for (Square sq : row) {
+                board[sq.row][sq.col] = ChessBoard.getBoard[sq.row][sq.col].copySquare();
+            }
+        }
+        for (MovePair m : moves) {
+            board[m.from.row][m.from.col].getPiece().moveTo(board[m.to.row][m.to.col]);
+        }
         if (ChessBoard.isCheck(isWhite, board)) {
             return false;
         }
