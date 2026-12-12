@@ -19,16 +19,16 @@ public class Knight extends Piece {
         return new Knight(sq, isWhite);
     }
 
-    public HashMap<MovePair, ArrayList<MovePair>> getKnightMoves(boolean wantOccupied, boolean white, boolean okayInCheck) {
+    public HashMap<MovePair, ArrayList<MovePair>> getKnightMoves(boolean wantOccupied, boolean white, boolean okayInCheck, Square[][] board) {
         HashMap<MovePair, ArrayList<MovePair>> returnArray = new HashMap<>();
-        ChessBoard.addUnified(returnArray, currentlyOn,currentlyOn.row + 2, currentlyOn.col + 1, wantOccupied, true, white, okayInCheck);
-        ChessBoard.addUnified(returnArray, currentlyOn,currentlyOn.row + 1, currentlyOn.col + 2, wantOccupied, true, white, okayInCheck);
-        ChessBoard.addUnified(returnArray, currentlyOn,currentlyOn.row - 2, currentlyOn.col + 1, wantOccupied, true, white, okayInCheck);
-        ChessBoard.addUnified(returnArray, currentlyOn,currentlyOn.row - 1, currentlyOn.col + 2, wantOccupied, true, white, okayInCheck);
-        ChessBoard.addUnified(returnArray, currentlyOn,currentlyOn.row + 2, currentlyOn.col - 1, wantOccupied, true, white, okayInCheck);
-        ChessBoard.addUnified(returnArray, currentlyOn,currentlyOn.row + 1, currentlyOn.col - 2, wantOccupied, true, white, okayInCheck);
-        ChessBoard.addUnified(returnArray, currentlyOn,currentlyOn.row - 2, currentlyOn.col - 1, wantOccupied, true, white, okayInCheck);
-        ChessBoard.addUnified(returnArray, currentlyOn,currentlyOn.row - 1, currentlyOn.col - 2, wantOccupied, true, white, okayInCheck);
+        ChessBoard.addUnified(returnArray, board[currentlyOn.row][currentlyOn.col],currentlyOn.row + 2, currentlyOn.col + 1, wantOccupied, true, white, okayInCheck, board);
+        ChessBoard.addUnified(returnArray, board[currentlyOn.row][currentlyOn.col],currentlyOn.row + 1, currentlyOn.col + 2, wantOccupied, true, white, okayInCheck, board);
+        ChessBoard.addUnified(returnArray, board[currentlyOn.row][currentlyOn.col],currentlyOn.row - 2, currentlyOn.col + 1, wantOccupied, true, white, okayInCheck, board);
+        ChessBoard.addUnified(returnArray, board[currentlyOn.row][currentlyOn.col],currentlyOn.row - 1, currentlyOn.col + 2, wantOccupied, true, white, okayInCheck, board);
+        ChessBoard.addUnified(returnArray, board[currentlyOn.row][currentlyOn.col],currentlyOn.row + 2, currentlyOn.col - 1, wantOccupied, true, white, okayInCheck, board);
+        ChessBoard.addUnified(returnArray, board[currentlyOn.row][currentlyOn.col],currentlyOn.row + 1, currentlyOn.col - 2, wantOccupied, true, white, okayInCheck, board);
+        ChessBoard.addUnified(returnArray, board[currentlyOn.row][currentlyOn.col],currentlyOn.row - 2, currentlyOn.col - 1, wantOccupied, true, white, okayInCheck, board);
+        ChessBoard.addUnified(returnArray, board[currentlyOn.row][currentlyOn.col],currentlyOn.row - 1, currentlyOn.col - 2, wantOccupied, true, white, okayInCheck, board);
         return returnArray;
     }
     /** Gets the current ways this piece can legally move
@@ -36,23 +36,23 @@ public class Knight extends Piece {
      */
     @Override
     public HashMap<MovePair, ArrayList<MovePair>> getValidMoves() {
-        return getKnightMoves(false, isWhite, false);
+        return getKnightMoves(false, isWhite, false,ChessBoard.getBoard);
     }
     /** Gets the current ways this piece can legally capture
      * @return A HashMap that links each possible capture to the list of individual piece moves to execute the capture (just one move needed in each ArrayList of the map in this case)
      */
     @Override
     public HashMap<MovePair, ArrayList<MovePair>> getValidCaptures() {
-        return getKnightMoves(true, isWhite, false);
+        return getKnightMoves(true, isWhite, false,ChessBoard.getBoard);
     }
     /** Gets the current spaces this piece can legally attack
      * @return A HashMap that links each possible capture to the list of individual piece moves to execute the attack (just one move needed in each ArrayList of the map in this case)
      */
     @Override
     public HashMap<MovePair,ArrayList<MovePair>> getValidNextTurnCaptures() {
-        HashMap<MovePair,ArrayList<MovePair>> returnArray = getKnightMoves(false, isWhite, false);
-        returnArray.putAll(getKnightMoves(true, isWhite, false));
-        returnArray.putAll(getKnightMoves(true, !isWhite, false));
+        HashMap<MovePair,ArrayList<MovePair>> returnArray = getKnightMoves(false, isWhite, false,ChessBoard.getBoard);
+        returnArray.putAll(getKnightMoves(true, isWhite, false,ChessBoard.getBoard));
+        returnArray.putAll(getKnightMoves(true, !isWhite, false,ChessBoard.getBoard));
         return returnArray;
     }
     /** Gets the current spaces this piece is threatening, regardless of legality (useful for checks)
@@ -61,6 +61,6 @@ public class Knight extends Piece {
      */
     @Override
     public HashMap<MovePair, ArrayList<MovePair>> getAttacksPinned(Square[][] board) {
-        return getKnightMoves(true, isWhite, true);
+        return getKnightMoves(true, isWhite, true,board);
     }
 }

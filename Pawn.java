@@ -29,10 +29,16 @@ public class Pawn extends Piece {
      */
     @Override
     public HashMap<MovePair,ArrayList<MovePair>> getValidMoves() {
-        HashMap<MovePair,ArrayList<MovePair>> validPawnMoves = new HashMap<>();
-        ChessBoard.addUnified(validPawnMoves,currentlyOn,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col, false, true, isWhite,false);
-        if (!hasMoved && !ChessBoard.getSquareOccupied(currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col))
-            ChessBoard.addUnified(validPawnMoves,currentlyOn,currentlyOn.row + (isWhite ? -2 : 2), currentlyOn.col, false, true, isWhite,false);
+        HashMap<MovePair, ArrayList<MovePair>> validPawnMoves = new HashMap<>();
+        int nextRow = currentlyOn.row + (isWhite ? -1 : 1);
+        if (nextRow < 0 || nextRow >= 8) {
+            return validPawnMoves;
+        }
+        ChessBoard.addUnified(validPawnMoves, currentlyOn, nextRow, currentlyOn.col, false, true, isWhite, false);
+        if (!hasMoved && !ChessBoard.getSquareOccupied(nextRow, currentlyOn.col)) {
+            ChessBoard.addUnified(validPawnMoves, currentlyOn, currentlyOn.row + (isWhite ? -2 : 2),
+                    currentlyOn.col, false, true, isWhite, false);
+        }
         return validPawnMoves;
 
     }
@@ -80,16 +86,6 @@ public class Pawn extends Piece {
     public HashMap<MovePair, ArrayList<MovePair>> getAttacksPinned(Square[][] board) {
         HashMap<MovePair,ArrayList<MovePair>> validPawnMoves = new HashMap<>();
         ChessBoard.addUnified(validPawnMoves,board[currentlyOn.row][currentlyOn.col],currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col+1, true, true, isWhite, true, board);
-        if (currentlyOn.row == (isWhite ? 3 : 4)) {
-            if (currentlyOn.col==0) {
-                enPassant(board, validPawnMoves,1);
-            } else if (currentlyOn.col>0 && currentlyOn.col < 7) {
-                enPassant(board, validPawnMoves,1);
-                enPassant(board, validPawnMoves,-1);
-            } else {
-                enPassant(board, validPawnMoves,1);
-            }
-        }
         ChessBoard.addUnified(validPawnMoves,board[currentlyOn.row][currentlyOn.col],currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col-1, true, true, isWhite, true, board);
         return validPawnMoves;
     }
@@ -99,13 +95,27 @@ public class Pawn extends Piece {
      * @param validPawnMoves
      * @param colDel
      */
-    private void enPassant(Square[][] board,HashMap<MovePair, ArrayList<MovePair>> validPawnMoves, int colDel) {
-        if (board[currentlyOn.row][currentlyOn.col+colDel].getOccupied() && board[currentlyOn.row][currentlyOn.col+colDel].getPiece() instanceof Pawn
-                && board[currentlyOn.row][currentlyOn.col+colDel].getPiece().justMadeFirstMove) {
-            MovePair m1 = new MovePair(currentlyOn, board[currentlyOn.row][currentlyOn.col+colDel]);
-            MovePair m2 = new MovePair(board[currentlyOn.row][currentlyOn.col+colDel], board[currentlyOn.row][currentlyOn.col+colDel]);
-            MovePair mRepresentative = new MovePair(currentlyOn, board[currentlyOn.row][currentlyOn.col+colDel]);
-            validPawnMoves.put(mRepresentative, new ArrayList<>(Arrays.asList(m1,m2)));
+    private void enPassant(Square[][] board, HashMap<MovePair, ArrayList<MovePair>> validPawnMoves, int colDel) {
+        int targetCol = currentlyOn.col + colDel;
+        int targetRow = currentlyOn.row + (isWhite ? -1 : 1);
+        if (targetCol < 0 || targetCol >= 8 || targetRow < 0 || targetRow >= 8) {
+            return;
+        }
+
+        Square adjacent = board[currentlyOn.row][targetCol];
+        Square landing = board[targetRow][targetCol];
+
+        if (adjacent.getOccupied()
+                && adjacent.getPiece() instanceof Pawn enemyPawn
+                && enemyPawn.isWhite != isWhite
+                && enemyPawn.justMadeFirstMove
+                && !landing.getOccupied()) {
+            MovePair epMove = new MovePair(board[currentlyOn.row][currentlyOn.col], landing);
+            ArrayList<MovePair> moveList = new ArrayList<>();
+            moveList.add(epMove);
+            if (moveViableHash(moveList)) {
+                validPawnMoves.put(epMove, moveList);
+            }
         }
     }
     private void enPassant(HashMap<MovePair, ArrayList<MovePair>> validPawnMoves, int colDel) {
