@@ -59,8 +59,9 @@ public class ChessGUI extends JFrame {
                 square.addActionListener(e -> {
                     if (!promoting) {
                         if (clickedSquare == null) {
-                            clickedSquare = ChessBoard.getSquare(finalRow, finalCol);
-                            if (clickedSquare.getOccupied() && clickedSquare.getPiece().isWhite) {
+                            Square boardSquare = ChessBoard.getSquare(finalRow, finalCol);
+                            if (boardSquare.getOccupied() && boardSquare.getPiece().isWhite) {
+                                clickedSquare = boardSquare;
                                 playSound("src/sfx/generic.wav");
                                 for (Square validCapture : clickedSquare.getPiece().getValidCaptures().keySet().stream().map(m -> m.to).toList()) {
                                     buttons[validCapture.row][validCapture.col].setBackground(Color.RED);
@@ -71,6 +72,20 @@ public class ChessGUI extends JFrame {
                             }
                         } else {
                             ChessBoard.updateMoveSet();
+                            // TODO: Look at this exception handling woo!!!
+                            /*
+                            Piece p;
+                            try {
+                                p = clickedSquare.getPiece();
+                            }
+                            catch (NullPointerException exception) {
+                                p = null;
+                                clickedSquare = ChessBoard.getSquare(finalRow, finalCol);
+                            }
+
+                             */
+
+
                             if (!playerMoved.get()) {
                                 System.out.println("Clicked square: " + clickedSquare.row + ", " + clickedSquare.col);
                                 boolean white = clickedSquare.getPiece().isWhite;
