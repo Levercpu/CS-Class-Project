@@ -1,9 +1,11 @@
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 
+/**
+ * Represents a king chess piece.
+ */
 public class King extends Piece {
-    /** Creates a new King with various parameters
+    /** Creates a new King with parameters
      * @param startingSquare The square to place the King on
      * @param isWhite True if the King is a white piece and false otherwise
      */
@@ -11,7 +13,7 @@ public class King extends Piece {
         super(startingSquare, isWhite);
         type = "K";
     }
-    /** Creates a new King piece functionally identical to this one
+    /** Creates a new King piece functionally identical to the piece.
      * @param sq The square that gives an associated positioning of the cloned piece (the piece is placed on a clone of sq that has identical instance variables)
      * @return The new King piece functionally identical in terms of instance variables
      */

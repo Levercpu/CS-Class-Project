@@ -3,6 +3,9 @@ import java.util.*;
 import java.util.List;
 import javax.swing.*;
 
+/**
+ * Stores a board position and side to move for repetition-rule checks.
+ */
 class PositionSnapshot {
     public Square[][] chessBoard;
     public boolean whiteToMove;
@@ -46,6 +49,9 @@ class PositionSnapshot {
     }
 }
 
+/**
+ * Stores and manages the chessboard, piece positions, move history, and game rules.
+ */
 public class ChessBoard implements Iterable<Square> {
 
     private static Square[][] chessBoard = new Square[8][8];
@@ -63,6 +69,11 @@ public class ChessBoard implements Iterable<Square> {
     private static MoveHistoryNode currentHistoryNode = historyRoot;
     private static boolean gameEnded = false;
 
+    /**
+     * Reports whether the current game has ended.
+     *
+     * @return {@code true} if the game is over
+     */
     public static boolean isGameEnded() {
         return gameEnded;
     }

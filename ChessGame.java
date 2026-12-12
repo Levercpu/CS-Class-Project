@@ -1,6 +1,9 @@
 
 import javax.swing.*;
 
+/**
+ * Entry point and shared application state for the chess game.
+ */
 public class ChessGame {
     private static ChessGUI cGUI;
     public static UCIEngine engine = new UCIEngine();
@@ -9,6 +12,11 @@ public class ChessGame {
     public static boolean fogOfWar = false;
     public static boolean superPieces = false;
 
+    /**
+     * Starts the chess application and opens the title screen.
+     *
+     * @param args command-line arguments passed to the application
+     */
     public static void main(String[] args) {
 
         try {
@@ -63,6 +71,11 @@ public class ChessGame {
         });
     }
 
+    /**
+     * Gets the currently displayed chess game window.
+     *
+     * @return the active GUI, or {@code null} if no game window is open
+     */
     public static ChessGUI getGUI() {
         return cGUI;
     }

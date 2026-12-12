@@ -1,6 +1,9 @@
 import java.util.ArrayList;
 import java.util.HashMap;
 
+/**
+ * Represents a bishop chess piece.
+ */
 public class Bishop extends Piece{
     /** Creates a new Bishop with various parameters
      * @param startingSquare The square to place the Bishop on
@@ -10,8 +13,8 @@ public class Bishop extends Piece{
         super(startingSquare, isWhite);
         type = "B";
     }
-    /** Creates a new Bishop piece functionally identical to this one
-     * @param square The square that gives an associated positioning of the cloned piece (the piece is placed on a clone of square that has identical instance variables)
+    /** Creates a new Bishop piece functionally identical
+     * @param square The square that gives an positioning of the cloned piece
      * @return The new Bishop piece functionally identical in terms of instance variables
      */
     @Override

@@ -1,6 +1,9 @@
 import java.util.ArrayList;
 import java.util.HashMap;
 
+/**
+ * Defines the movement operations required by chess pieces.
+ */
 interface PieceMovement {
     HashMap<MovePair, ArrayList<MovePair>> getValidMoves();
     HashMap<MovePair, ArrayList<MovePair>> getValidCaptures();
@@ -8,6 +11,9 @@ interface PieceMovement {
     HashMap<MovePair, ArrayList<MovePair>> getAttacksPinned(Square[][] board);
 }
 
+/**
+ * Provides common state and movement behavior for chess pieces.
+ */
 abstract public class Piece implements PieceMovement {
     Square currentlyOn;
     boolean isWhite;

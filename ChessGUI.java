@@ -7,6 +7,9 @@ import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
 import javax.swing.*;
 
+/**
+ * Provides the graphical interface for displaying and interacting with a chess game.
+ */
 public class ChessGUI extends JFrame {
 
     private static JButton[][] buttons = new JButton[8][8];
@@ -17,6 +20,11 @@ public class ChessGUI extends JFrame {
     private boolean promotingWhite;
     private final JTree moveHistoryTree = new JTree(ChessBoard.getMoveHistoryTree());
 
+    /**
+     * Creates the main chess game window and initializes its controls.
+     *
+     * @param board the chessboard to display
+     */
     public ChessGUI(ChessBoard board) {
 
         setTitle("Chess CS2103");
@@ -209,6 +217,14 @@ public class ChessGUI extends JFrame {
             }
         }
     }
+
+    /**
+     * Gets a board button at the specified row and column.
+     *
+     * @param x the row index
+     * @param y the column index
+     * @return the button for the requested square
+     */
     public JButton getButton(int x, int y) {
         return buttons[x][y];
     }

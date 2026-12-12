@@ -3,6 +3,9 @@ import java.util.Arrays;
 import java.util.HashMap;
 
 
+/**
+ * Represents a pawn chess piece.
+ */
 public class Pawn extends Piece {
     /** Creates a new Pawn with various parameters
      * @param startingSquare The square to place the Pawn on
@@ -13,6 +16,14 @@ public class Pawn extends Piece {
         type = "P";
     }
 
+    /**
+     * Creates a pawn while preserving information about how it move.
+     *
+     * @param sq the pawn's square
+     * @param isWhite whether the pawn belongs to White
+     * @param hasMoved whether the pawn has moved
+     * @param justMadeFirstMove whether the pawn just made its first move
+     */
     public Pawn(Square sq, boolean isWhite, boolean hasMoved, boolean justMadeFirstMove) {
         super(sq, isWhite, hasMoved, justMadeFirstMove);
     }
@@ -119,6 +130,12 @@ public class Pawn extends Piece {
             }
         }
     }
+    /**
+     * Checks for en passant using the live board.
+     *
+     * @param validPawnMoves the move map to update
+     * @param colDel the adjacent column offset
+     */
     private void enPassant(HashMap<MovePair, ArrayList<MovePair>> validPawnMoves, int colDel) {
         enPassant(ChessBoard.getBoard,validPawnMoves,colDel);
     }
