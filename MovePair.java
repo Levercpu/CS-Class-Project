@@ -12,7 +12,7 @@ public class MovePair {
     @Override
     public boolean equals(Object o) {
         MovePair m = (MovePair) o;
-        return m.from == this.from && m.to == this.to;
+        return m.from.row == this.from.row && m.from.col == this.from.col && m.to.col == this.to.col && m.to.row  == this.to.row;
     }
 
     @Override
