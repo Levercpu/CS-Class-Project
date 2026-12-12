@@ -195,6 +195,8 @@ public class ChessGUI extends JFrame {
                     icon = new ImageIcon("src/images/pieces/" + color + type + ".png");
                     buttons[row][col].setIcon(new ImageIcon(icon.getImage()
                             .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
+                } else {
+                    buttons[row][col].setIcon(null);
                 }
             }
         }
