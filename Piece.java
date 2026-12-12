@@ -30,6 +30,9 @@ abstract public class Piece implements PieceMovement {
         this.isWhite = isWhite;
         hasMoved = false;
         justMadeFirstMove = false;
+        if (startingSquare != null) {
+            startingSquare.setPiece(this);
+        }
     }
 
     /** Creates a new piece with specified properties
@@ -43,6 +46,9 @@ abstract public class Piece implements PieceMovement {
         this.isWhite = isWhite;
         this.hasMoved = hasMoved;
         this.justMadeFirstMove = justMadeFirstMove;
+        if (currentSquare != null) {
+            currentSquare.setPiece(this);
+        }
     }
 
     /** Overridden method that, in concrete classes, constructs a piece based on the current piece

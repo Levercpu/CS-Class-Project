@@ -11,12 +11,12 @@ public class Bishop extends Piece{
         type = "B";
     }
     /** Creates a new Bishop piece functionally identical to this one
-     * @param sq The square that gives an associated positioning of the cloned piece (the piece is placed on a clone of sq that has identical instance variables)
+     * @param square The square that gives an associated positioning of the cloned piece (the piece is placed on a clone of square that has identical instance variables)
      * @return The new Bishop piece functionally identical in terms of instance variables
      */
     @Override
-    public Piece copyPiece(Square sq) {
-        return new Bishop(sq, isWhite);
+    public Piece copyPiece(Square square) {
+        return new Bishop(square, isWhite);
     }
     /** Gets the current ways this piece can legally move
      * @return A HashMap that links each possible move to the list of individual piece moves to execute the move (just the move in all cases except for castling, which needs two moves)
