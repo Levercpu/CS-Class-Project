@@ -47,11 +47,9 @@ abstract public class Piece implements PieceMovement {
         if (other.getOccupied()) {
             other.getPiece().currentlyOn = null;
         }
-        if (!justMadeFirstMove && !hasMoved) {
-            justMadeFirstMove = true;
-        } else if (justMadeFirstMove) {
-            justMadeFirstMove = false;
-        }
+        boolean isTwoSquarePawnPush = (this instanceof Pawn)
+                && Math.abs(other.row - currentlyOn.row) == 2;
+        justMadeFirstMove = isTwoSquarePawnPush;
         currentlyOn.setPiece(null);
         currentlyOn = other;
         other.setPiece(this);
@@ -65,7 +63,7 @@ abstract public class Piece implements PieceMovement {
             if (ChessBoard.getSquareOccupied(i, currentlyOn.col))
                 break;
             if (!moveViable(ChessBoard.getSquare(i, currentlyOn.col))) // technically should make not break and instead just skip this specific iteration
-                break;
+                continue;
             ArrayList<MovePair> arrayList = new ArrayList<>();
             arrayList.add(new MovePair(currentlyOn,ChessBoard.getSquare(i, currentlyOn.col)));
             squares.put(new MovePair(currentlyOn,ChessBoard.getSquare(i, currentlyOn.col)),arrayList);
@@ -124,7 +122,7 @@ abstract public class Piece implements PieceMovement {
                 break;
             }
             if (!moveViable(ChessBoard.getSquare(currentlyOn.row, i)))
-                break;
+                continue;
             ArrayList<MovePair> arrayList = new ArrayList<>();
             arrayList.add(new MovePair(currentlyOn, ChessBoard.getSquare(currentlyOn.row, i)));
             squares.put(new MovePair(currentlyOn, ChessBoard.getSquare(currentlyOn.row, i)),arrayList);
@@ -239,11 +237,11 @@ abstract public class Piece implements PieceMovement {
             if (square.getOccupied()) {
                 break;
             }
-            if (!moveViable(square))
-                break;
-            ArrayList<MovePair> arrayList = new ArrayList<>();
-            arrayList.add(new MovePair(currentlyOn, square));
-            moves.put(new MovePair(currentlyOn, square), arrayList);
+            if (moveViable(square)) {
+                ArrayList<MovePair> arrayList = new ArrayList<>();
+                arrayList.add(new MovePair(currentlyOn, square));
+                moves.put(new MovePair(currentlyOn, square), arrayList);
+            }
             x += dx;
             y += dy;
         }
@@ -284,13 +282,12 @@ abstract public class Piece implements PieceMovement {
         int y = currentlyOn.col + dy;
         while (x >= 0 && x < 8 && y >= 0 && y < 8) {
             Square square = ChessBoard.getSquare(x, y);
-            if (!moveViable(square))
-                break;
             if (square.getOccupied()) {
-                if (square.getPiece().isWhite != isWhite) {
+                if (square.getPiece().isWhite != isWhite && moveViable(square)) {
                     ArrayList<MovePair> arrayList = new ArrayList<>();
-                    arrayList.add(new MovePair(currentlyOn, square));
-                    captures.put(new MovePair(currentlyOn, square), arrayList);
+                    MovePair move = new MovePair(currentlyOn, square);
+                    arrayList.add(move);
+                    captures.put(move, arrayList);
                 }
                 break;
             }
@@ -374,7 +371,19 @@ abstract public class Piece implements PieceMovement {
             }
         }
         for (MovePair m : moves) {
-            board[m.from.row][m.from.col].getPiece().moveTo(board[m.to.row][m.to.col]);
+            Piece moving = board[m.from.row][m.from.col].getPiece();
+            if (moving == null) {
+                return false;
+            }
+            if (moving instanceof Pawn && m.from.col != m.to.col
+                    && !board[m.to.row][m.to.col].getOccupied()) {
+                Square epSquare = board[m.from.row][m.to.col];
+                if (epSquare.getOccupied()) {
+                    epSquare.getPiece().currentlyOn = null;
+                    epSquare.setPiece(null);
+                }
+            }
+            moving.moveTo(board[m.to.row][m.to.col]);
         }
         if (ChessBoard.isCheck(isWhite, board)) {
             return false;

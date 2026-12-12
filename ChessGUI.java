@@ -34,104 +34,94 @@ public class ChessGUI extends JFrame {
 
                 int finalRow = row;
                 int finalCol = col;
-                AtomicBoolean playerMoved = new AtomicBoolean(false);
                 square.addActionListener(e -> {
+                    if (ChessBoard.isGameEnded()) {
+                        return;
+                    }
+
                     if (!promoting) {
                         if (clickedSquare == null) {
                             Square boardSquare = ChessBoard.getSquare(finalRow, finalCol);
                             if (boardSquare.getOccupied() && boardSquare.getPiece().isWhite) {
                                 clickedSquare = boardSquare;
                                 playSound("src/sfx/generic.wav");
-                                for (Square validCapture : clickedSquare.getPiece().getValidCaptures().keySet().stream()
-                                        .map(m -> m.to).toList()) {
-                                    buttons[validCapture.row][validCapture.col].setBackground(Color.RED);
+                                for (MovePair m : clickedSquare.getPiece().getValidCaptures().keySet()) {
+                                    buttons[m.to.row][m.to.col].setBackground(Color.RED);
                                 }
-                                for (Square validMoves : clickedSquare.getPiece().getValidMoves().keySet().stream()
-                                        .map(m -> m.to).toList()) {
-                                    buttons[validMoves.row][validMoves.col].setBackground(new Color(0, 0, 125));
+                                for (MovePair m : clickedSquare.getPiece().getValidMoves().keySet()) {
+                                    buttons[m.to.row][m.to.col].setBackground(new Color(0, 0, 125));
                                 }
                             }
                         } else {
-                            ChessBoard.updateMoveSet(clickedSquare.getPiece().isWhite);
-                            if (!playerMoved.get()) {
-                                System.out.println("Clicked square: " + clickedSquare.row + ", " + clickedSquare.col);
-                                boolean white = clickedSquare.getPiece().isWhite;
-                                playerMoved.set(ChessBoard.attemptMove(ChessBoard.getMoves(new MovePair(clickedSquare,
-                                        ChessBoard.getSquare(finalRow, finalCol))).toArray(MovePair[]::new)));
+                            ChessBoard.updateMoveSet();
+                            boolean white = clickedSquare.getPiece().isWhite;
+                            boolean moved = ChessBoard.attemptMove(
+                                    ChessBoard.getMoves(new MovePair(clickedSquare, ChessBoard.getSquare(finalRow, finalCol)))
+                                            .toArray(MovePair[]::new));
+                            clickedSquare = null;
 
-                                if (((white && finalRow == 0) || (!white && finalRow == 7))
-                                        && ChessBoard.getSquare(finalRow, finalCol).getPiece() instanceof Pawn
-                                        && !promoting) {
-                                    promoting = true;
-                                    promotingCol = finalCol;
-                                    promotingWhite = white;
-                                    playerMoved.set(false);
-                                    buttons[finalRow][finalCol].setIcon(new ImageIcon((new ImageIcon(
-                                            "src/images/pieces/" + (white ? "white" : "black") + "queen" + ".png"))
-                                            .getImage()
-                                            .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
-                                    buttons[finalRow + (white ? 1 : -1)][finalCol].setIcon(new ImageIcon((new ImageIcon(
-                                            "src/images/pieces/" + (white ? "white" : "black") + "knight" + ".png"))
-                                            .getImage()
-                                            .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
-                                    buttons[finalRow + (white ? 2 : -2)][finalCol].setIcon(new ImageIcon((new ImageIcon(
-                                            "src/images/pieces/" + (white ? "white" : "black") + "rook" + ".png"))
-                                            .getImage()
-                                            .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
-                                    buttons[finalRow + (white ? 3 : -3)][finalCol].setIcon(new ImageIcon((new ImageIcon(
-                                            "src/images/pieces/" + (white ? "white" : "black") + "bishop" + ".png"))
-                                            .getImage()
-                                            .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
-                                    buttons[finalRow][finalCol].setBackground(Color.GREEN);
-                                    buttons[finalRow + (white ? 1 : -1)][finalCol].setBackground(Color.GREEN);
-                                    buttons[finalRow + (white ? 2 : -2)][finalCol].setBackground(Color.GREEN);
-                                    buttons[finalRow + (white ? 3 : -3)][finalCol].setBackground(Color.GREEN);
-                                }
-                                clickedSquare = null;
-                                if (!promoting) {
-                                   setPiecesIconsToReality(board);
-                                }
+                            if (moved && ((white && finalRow == 0) || (!white && finalRow == 7))
+                                    && ChessBoard.getSquare(finalRow, finalCol).getPiece() instanceof Pawn) {
+                                promoting = true;
+                                promotingCol = finalCol;
+                                promotingWhite = white;
+                                buttons[finalRow][finalCol].setIcon(new ImageIcon((new ImageIcon(
+                                        "src/images/pieces/" + (white ? "white" : "black") + "queen" + ".png"))
+                                        .getImage()
+                                        .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
+                                buttons[finalRow + (white ? 1 : -1)][finalCol].setIcon(new ImageIcon((new ImageIcon(
+                                        "src/images/pieces/" + (white ? "white" : "black") + "knight" + ".png"))
+                                        .getImage()
+                                        .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
+                                buttons[finalRow + (white ? 2 : -2)][finalCol].setIcon(new ImageIcon((new ImageIcon(
+                                        "src/images/pieces/" + (white ? "white" : "black") + "rook" + ".png"))
+                                        .getImage()
+                                        .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
+                                buttons[finalRow + (white ? 3 : -3)][finalCol].setIcon(new ImageIcon((new ImageIcon(
+                                        "src/images/pieces/" + (white ? "white" : "black") + "bishop" + ".png"))
+                                        .getImage()
+                                        .getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
+                                buttons[finalRow][finalCol].setBackground(Color.GREEN);
+                                buttons[finalRow + (white ? 1 : -1)][finalCol].setBackground(Color.GREEN);
+                                buttons[finalRow + (white ? 2 : -2)][finalCol].setBackground(Color.GREEN);
+                                buttons[finalRow + (white ? 3 : -3)][finalCol].setBackground(Color.GREEN);
+                                return;
                             }
-                            if (playerMoved.get() && !promoting) {
+
+                            refreshBoard();
+                            if (moved && !ChessBoard.isGameEnded()) {
                                 board.computerMove(false, board.getLevel());
-                                playerMoved.set(false);
+                                if (ChessGame.fogOfWar) {
+                                    createFog(ChessBoard.getVisibleSquares(true));
+                                }
                             }
-                            if (ChessGame.fogOfWar) {
-                                createFog(ChessBoard.getVisibleSquares(true));
-                            }
-
                         }
                     } else {
                         boolean correct = false;
+                        Square promoSquare = ChessBoard.getSquare(promotingWhite ? 0 : 7, promotingCol);
                         if (finalRow == (promotingWhite ? 0 : 7) && finalCol == promotingCol) {
-                            ChessBoard.promotePawn(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol),
-                                    new Queen(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol),
-                                            promotingWhite));
+                            ChessBoard.promotePawn(promoSquare, new Queen(null, promotingWhite));
                             correct = true;
-                            
                         } else if (finalRow == (promotingWhite ? 1 : 6) && finalCol == promotingCol) {
-                            ChessBoard.promotePawn(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol),
-                                    new Knight(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol),
-                                            promotingWhite));
+                            ChessBoard.promotePawn(promoSquare, new Knight(null, promotingWhite));
                             correct = true;
-                            
                         } else if (finalRow == (promotingWhite ? 2 : 5) && finalCol == promotingCol) {
-                            ChessBoard.promotePawn(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol),
-                                    new Rook(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol),
-                                            promotingWhite));
+                            ChessBoard.promotePawn(promoSquare, new Rook(null, promotingWhite));
                             correct = true;
-                            
                         } else if (finalRow == (promotingWhite ? 3 : 4) && finalCol == promotingCol) {
-                            ChessBoard.promotePawn(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol),
-                                    new Bishop(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol),
-                                            promotingWhite));
+                            ChessBoard.promotePawn(promoSquare, new Bishop(null, promotingWhite));
                             correct = true;
                         }
+
                         if (correct) {
-                            setPiecesIconsToReality(board);
                             promoting = false;
-                            playerMoved.set(true);
-                            board.computerMove(false, board.getLevel());
+                            refreshBoard();
+                            if (!ChessBoard.isGameEnded()) {
+                                board.computerMove(false, board.getLevel());
+                                if (ChessGame.fogOfWar) {
+                                    createFog(ChessBoard.getVisibleSquares(true));
+                                }
+                            }
                         }
                     }
                 });
@@ -205,7 +195,7 @@ public class ChessGUI extends JFrame {
         return buttons[x][y];
     }
 
-    private void refreshBoard() {
+    public void refreshBoard() {
         clickedSquare = null;
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
