@@ -173,6 +173,7 @@ abstract public class Piece implements PieceMovement {
         captures.putAll(getCaptureLine(0, 1));
         return captures;
     }
+    
     public HashMap<MovePair,ArrayList<MovePair>> getVerticalCapturesPinned(Square[][] board) {
         HashMap<MovePair,ArrayList<MovePair>> captures = new HashMap<>();
         captures.putAll(getCaptureLinePinned(0, -1, board));
