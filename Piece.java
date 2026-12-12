@@ -21,6 +21,10 @@ abstract public class Piece implements PieceMovement {
     // // break the loop~
     // }
 
+    /** Creates a new piece with specified properties, leaving {@code hasMoved} and {@code justMadeFirstMove} to default values of false
+     * @param startingSquare The square to place the piece on
+     * @param isWhite Whether the piece is a white piece or not
+     */
     public Piece(Square startingSquare, boolean isWhite) {
         currentlyOn = startingSquare;
         this.isWhite = isWhite;
@@ -28,16 +32,31 @@ abstract public class Piece implements PieceMovement {
         hasMoved = false;
         justMadeFirstMove = false;
     }
+
+    /** Creates a new piece with specified properties
+     * @param currentSquare The square to place the piece on
+     * @param isWhite Whether the piece is a white piece or not
+     * @param hasMoved True if the piece has moved at least once and false otherwise
+     * @param justMadeFirstMove True if and only if the piece has just made its first move last turn
+     */
     public Piece(Square currentSquare, boolean isWhite, boolean hasMoved, boolean justMadeFirstMove) {
         currentlyOn = currentSquare;
         this.isWhite = isWhite;
         this.hasMoved = hasMoved;
         this.justMadeFirstMove = justMadeFirstMove;
     }
+
+    /** Overridden method that, in concrete classes, constructs a piece based on the current piece
+     * @param sq The square that gives an associated positioning of the cloned piece (the piece is placed on a clone of sq that has identical instance variables)
+     * @return The piece created
+     */
     public Piece copyPiece(Square sq) {
         return null;
     }
 
+    /** Moves the current piece to the Square {@code other}
+     * @param other The square to move this piece to
+     */
     public void moveTo(Square other) {
         if (other == null || other == currentlyOn) {
             return;
@@ -60,6 +79,9 @@ abstract public class Piece implements PieceMovement {
 
     }
 
+    /** Gets a horizontal line with respect to this piece along the board that the piece may move along
+     * @return A {@code HashMap<MovePair, ArrayList<MovePair>>} that at each key of a MovePair, contains a singular MovePair in an ArrayList that depicts that move, where altogether the map indicates each square along the horizontal axis of the current piece that the piece may move to
+     */
     public HashMap<MovePair,ArrayList<MovePair>> getHorizontalLine() {
         HashMap<MovePair,ArrayList<MovePair>> squares = new HashMap<>();
         for (int i = currentlyOn.row - 1; i >= 0; i--) {
@@ -83,6 +105,9 @@ abstract public class Piece implements PieceMovement {
         return squares;
     }
 
+    /** Gets a horizontal line with respect to this piece along the board that the piece may move along and in addition, the spots where capture is possible
+     * @return A {@code HashMap<MovePair, ArrayList<MovePair>>} that at each key of a MovePair, contains a singular MovePair in an ArrayList that depicts that move, where altogether the map indicates each square along the horizontal axis of the current piece that the piece may move to or capture on
+     */
     public HashMap<MovePair,ArrayList<MovePair>> getHorizontalLineWithExtra() {
         HashMap<MovePair,ArrayList<MovePair>> squares = new HashMap<>();
         for (int i = currentlyOn.row - 1; i >= 0; i--) {
@@ -102,13 +127,20 @@ abstract public class Piece implements PieceMovement {
         return squares;
     }
 
-
+    /** Gets all squares along the horizontal axis with respect to this piece that the piece can legally take
+     * @return A {@code HashMap<MovePair, ArrayList<MovePair>>} that at each key of a MovePair, contains a singular MovePair in an ArrayList that depicts that move, where altogether the map indicates each square along the horizontal axis of the current piece that the piece may take on
+     */
     public HashMap<MovePair,ArrayList<MovePair>> getHorizontalCaptures() {
         HashMap<MovePair,ArrayList<MovePair>> captures = new HashMap<>();
         captures.putAll(getCaptureLine(-1, 0));
         captures.putAll(getCaptureLine(1, 0));
         return captures;
     }
+
+    /** Gets all squares along the horizontal axis with respect to this piece that the piece currently threatens, even if it cannot legally take (useful for seeing if a piece is checking the king)
+     * @param board The simulated board to create the lines over
+     * @return A {@code HashMap<MovePair, ArrayList<MovePair>>} that at each key of a MovePair, contains a singular MovePair in an ArrayList that depicts that move, where altogether the map indicates each square along the horizontal axis of the current piece on {@code board} that the current piece threatens
+     */
     public HashMap<MovePair,ArrayList<MovePair>> getHorizontalCapturesPinned(Square[][] board) {
         HashMap<MovePair,ArrayList<MovePair>> captures = new HashMap<>();
         captures.putAll(getCaptureLinePinned(-1, 0, board));
@@ -116,7 +148,9 @@ abstract public class Piece implements PieceMovement {
         return captures;
     }
 
-
+    /** Gets a vertical line with respect to this piece along the board that the piece may move along
+     * @return A {@code HashMap<MovePair, ArrayList<MovePair>>} that at each key of a MovePair, contains a singular MovePair in an ArrayList that depicts that move, where altogether the map indicates each square along the vertical axis of the current piece that the piece may move to
+     */
     public HashMap<MovePair,ArrayList<MovePair>> getVerticalLine() {
         HashMap<MovePair,ArrayList<MovePair>> squares = new HashMap<>();
         for (int i = currentlyOn.col - 1; i >= 0; i--) {
@@ -143,7 +177,9 @@ abstract public class Piece implements PieceMovement {
         }
         return squares;
     }
-
+    /** Gets a vertical line with respect to this piece along the board that the piece may move along and in addition, the spots where capture is possible
+     * @return A {@code HashMap<MovePair, ArrayList<MovePair>>} that at each key of a MovePair, contains a singular MovePair in an ArrayList that depicts that move, where altogether the map indicates each square along the vertical axis of the current piece that the piece may move to or capture on
+     */
     public HashMap<MovePair,ArrayList<MovePair>> getVerticalLineWithExtra() {
         HashMap<MovePair,ArrayList<MovePair>> squares = new HashMap<>();
         for (int i = currentlyOn.col - 1; i >= 0; i--) {
@@ -167,12 +203,19 @@ abstract public class Piece implements PieceMovement {
         return squares;
     }
 
+    /** Gets all squares along the vertical axis with respect to this piece that the piece can legally take
+     * @return A {@code HashMap<MovePair, ArrayList<MovePair>>} that at each key of a MovePair, contains a singular MovePair in an ArrayList that depicts that move, where altogether the map indicates each square along the vertical axis of the current piece that the piece may take on
+     */
     public HashMap<MovePair,ArrayList<MovePair>> getVerticalCaptures() {
         HashMap<MovePair,ArrayList<MovePair>> captures = new HashMap<>();
         captures.putAll(getCaptureLine(0, -1));
         captures.putAll(getCaptureLine(0, 1));
         return captures;
     }
+    /** Gets all squares along the vertical axis with respect to this piece that the piece currently threatens, even if it cannot legally take (useful for seeing if a piece is checking the king)
+     * @param board The simulated board to create the lines over
+     * @return A {@code HashMap<MovePair, ArrayList<MovePair>>} that at each key of a MovePair, contains a singular MovePair in an ArrayList that depicts that move, where altogether the map indicates each square along the vertical axis of the current piece on {@code board} that the current piece threatens
+     */
     public HashMap<MovePair,ArrayList<MovePair>> getVerticalCapturesPinned(Square[][] board) {
         HashMap<MovePair,ArrayList<MovePair>> captures = new HashMap<>();
         captures.putAll(getCaptureLinePinned(0, -1, board));
@@ -191,7 +234,9 @@ abstract public class Piece implements PieceMovement {
         moves.putAll(getLine(1, 1));
         return moves;
     }
-
+    /** Gets diagonal lines with respect to this piece along the board that the piece may move along and in addition, the spots where capture is possible
+     * @return A {@code HashMap<MovePair, ArrayList<MovePair>>} that at each key of a MovePair, contains a singular MovePair in an ArrayList that depicts that move, where altogether the map indicates each square along the diagonal axes of the current piece that the piece may move to or capture on
+     */
     public HashMap<MovePair,ArrayList<MovePair>> getDiagonalLinesWithExtra() {
         HashMap<MovePair,ArrayList<MovePair>> moves = new HashMap<>();
         moves.putAll(getLineWithExtra(-1, -1));
@@ -251,10 +296,10 @@ abstract public class Piece implements PieceMovement {
         return moves;
     }
 
-    /** Not mine.
-     * @param dx
-     * @param dy
-     * @return
+    /** Gets a line with respect to this piece along the board that the piece may move along and in addition, the spots where capture is possible
+     * @param dx The amount to increment the column when checking the next square to analyze along the line
+     * @param dy The amount to increment the row when checking the next square to analyze along the line
+     * @return A {@code HashMap<MovePair, ArrayList<MovePair>>} that at each key of a MovePair, contains a singular MovePair in an ArrayList that depicts that move, where altogether the map indicates each square a piece may legally move to or capture
      */
     private HashMap<MovePair,ArrayList<MovePair>> getLineWithExtra(int dx, int dy) {
         HashMap<MovePair,ArrayList<MovePair>> moves = new HashMap<>();
@@ -328,7 +373,6 @@ abstract public class Piece implements PieceMovement {
     }
 
     /** Kill this method? Looks like nobody is using it.
-     *
      * @param dRow
      * @param dCol
      * @return
@@ -344,6 +388,7 @@ abstract public class Piece implements PieceMovement {
         }
         return squares;
     }
+
 
     /** Checks if a move would place one's own king in check by playing a move on a simulated copy of the board and using the isCheck() function
      * @param s The square the piece is aiming to move to

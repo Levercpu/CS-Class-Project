@@ -3,16 +3,25 @@ import java.util.HashMap;
 import java.util.List;
 
 public class King extends Piece {
+    /** Creates a new King with various parameters
+     * @param startingSquare The square to place the King on
+     * @param isWhite True if the King is a white piece and false otherwise
+     */
     public King(Square startingSquare, boolean isWhite) {
         super(startingSquare, isWhite);
         type = "K";
     }
-
+    /** Creates a new King piece functionally identical to this one
+     * @param sq The square that gives an associated positioning of the cloned piece (the piece is placed on a clone of sq that has identical instance variables)
+     * @return The new King piece functionally identical in terms of instance variables
+     */
     @Override
     public Piece copyPiece(Square sq) {
         return new King(sq, isWhite);
     }
-
+    /** Gets the current ways this piece can legally move
+     * @return A HashMap that links each possible move to the list of individual piece moves to execute the move (just the move in all cases except for castling, which needs two moves)
+     */
     public HashMap<MovePair,ArrayList<MovePair>> getValidMoves() {
         HashMap<MovePair,ArrayList<MovePair>> kingMoves = new HashMap<>();
         for (int rowDelta = currentlyOn.row > 0 ? -1 : 0; rowDelta <= (currentlyOn.row < 7 ? 1 : 0); rowDelta++) {
@@ -29,6 +38,12 @@ public class King extends Piece {
         }
         return kingMoves;
     }
+
+    /** LEEEVVVV HELPPPPPPPPPPP
+     * @param input
+     * @param rookSquare
+     * @param row
+     */
     public void castlingHelp(HashMap<MovePair,ArrayList<MovePair>> input, Square rookSquare, int row) {
         if (rookSquare.getPiece()!=null && rookSquare.getPiece() instanceof Rook && !rookSquare.getPiece().hasMoved) {
             boolean canCastle = true;
@@ -46,7 +61,9 @@ public class King extends Piece {
             }
         }
     }
-
+    /** Gets the current ways this piece can legally capture
+     * @return A HashMap that links each possible capture to the list of individual piece moves to execute the capture (just one move needed in each ArrayList of the map in this case)
+     */
     @Override
     public HashMap<MovePair,ArrayList<MovePair>> getValidCaptures() {
         HashMap<MovePair,ArrayList<MovePair>> kingMoves = new HashMap<>();
@@ -57,7 +74,9 @@ public class King extends Piece {
         }
         return kingMoves;
     }
-
+    /** Gets the current spaces this piece can legally attack
+     * @return A HashMap that links each possible capture to the list of individual piece moves to execute the attack (just one move needed in each ArrayList of the map in this case)
+     */
     @Override
     public HashMap<MovePair,ArrayList<MovePair>> getValidNextTurnCaptures() {
         HashMap<MovePair,ArrayList<MovePair>> kingMoves = new HashMap<>();
@@ -70,7 +89,10 @@ public class King extends Piece {
         }
         return kingMoves;
     }
-
+    /** Gets the current spaces this piece is threatening, regardless of legality (useful for checks)
+     * @param board The simulated board over which the squares are tracked
+     * @return A HashMap that links each possible threat to the list of individual piece moves to execute the threat (just one move needed in each ArrayList of the map in this case)
+     */
     @Override
     public HashMap<MovePair, ArrayList<MovePair>> getAttacksPinned(Square[][] board) {
         HashMap<MovePair,ArrayList<MovePair>> kingMoves = new HashMap<>();
