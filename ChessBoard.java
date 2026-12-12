@@ -7,12 +7,21 @@ class PositionSnapshot {
     public Square[][] chessBoard;
     public boolean whiteToMove;
 
-
+    /**
+     * Stores a snapshot of the position for the purpose of checking if a position has been repeated three times with three move rule.
+     * @param chessBoard the current 8x8 array of Squares and their values.
+     * @param whiteToMove if it is white's turn to move
+     */
     public PositionSnapshot(Square[][] chessBoard, boolean whiteToMove) {
         this.chessBoard = chessBoard;
         this.whiteToMove = whiteToMove;
     }
 
+    /**
+     * Being able to check if the 2 snapshots are actually equal
+     * @param o   the reference object with which to compare.
+     * @return
+     */
     @Override
     public boolean equals(Object o) {
         PositionSnapshot other = (PositionSnapshot) o;
@@ -57,6 +66,10 @@ public class ChessBoard implements Iterable<Square> {
     public static boolean isGameEnded() {
         return gameEnded;
     }
+
+    /**
+     * Used for going back and forth in moves.
+     */
     private static final class MoveHistoryNode {
         private final String label;
         private final MoveHistoryNode parent;
@@ -68,6 +81,10 @@ public class ChessBoard implements Iterable<Square> {
         }
     }
 
+    /**
+     * The current state of the board which has extra stuff on top of a piece array like if pieces have moved,
+     * or have just made first move, or what move you are on
+     */
     private static final class BoardState {
         private final Piece[][] pieces = new Piece[8][8];
         private final boolean[][] hasMoved = new boolean[8][8];
@@ -92,6 +109,9 @@ public class ChessBoard implements Iterable<Square> {
             history = new ArrayList<>(positionHistory);
         }
 
+        /**
+         * Restores the current state of the board to the BoardState values within the class
+         */
         private void restore() {
             for (Square[] row : chessBoard) {
                 for (Square square : row) {
@@ -121,6 +141,10 @@ public class ChessBoard implements Iterable<Square> {
         }
     }
 
+    /**
+     * The stack of moves and the states of the board at each move step. Being FILO, so able to go back starting at the latest move.
+     * @param <T> What the movestack is of.
+     */
     private static final class MoveStack<T> {
         private Node<T> top;
 
@@ -160,6 +184,11 @@ public class ChessBoard implements Iterable<Square> {
         return createTreeNode(historyRoot);
     }
 
+    /**
+     * Generates a tree node by using a MoveHistoryNode and appending its children to it.
+     * @param node The node for which the tree is started at
+     * @return returns a javax tree node.
+     */
     private static javax.swing.tree.DefaultMutableTreeNode createTreeNode(MoveHistoryNode node) {
         javax.swing.tree.DefaultMutableTreeNode treeNode =
                 new javax.swing.tree.DefaultMutableTreeNode(
@@ -197,6 +226,9 @@ public class ChessBoard implements Iterable<Square> {
         return new BoardIterator(chessBoard);
     }
 
+    /**
+     * Iterates through a board so you dont have to do 2 for loops (not that much of a hassle but cleaner). 
+     */
     private static final class BoardIterator implements Iterator<Square> {
         private final Square[][] squares;
         private int index;
@@ -222,6 +254,10 @@ public class ChessBoard implements Iterable<Square> {
         }
     }
 
+    /**
+     * Updates all the moves pieces currently have (hashmap MovePair -> ArrayList)
+     * This is so you are able to get the up to date arraylist using a movepair
+     */
     public static void updateMoveSet() {
         possibleMoves.clear();
         for (Square[] row : chessBoard) {
@@ -234,6 +270,11 @@ public class ChessBoard implements Iterable<Square> {
         }
     }
 
+    /**
+     * Uses the Hashmap to get all the moves connected to the movepair
+     * @param movePair the representative move (how it looks like on a board)
+     * @return
+     */
     public static ArrayList<MovePair> getMoves(MovePair movePair) {
         for (MovePair pair : possibleMoves.keySet()) {
             if (pair.equals(movePair)) {
@@ -243,13 +284,35 @@ public class ChessBoard implements Iterable<Square> {
         return new ArrayList<>();
     }
 
+    /**
+     * Check if all the parameters a method is trying to input for a square are valid (within bounds, of the right occupation, etc.)
+     * @param row
+     * @param col
+     * @param wantOccupied
+     * @param okayIfAttacked
+     * @param isWhite
+     * @param board the current board (for potential of simulation)
+     * @return if the square is valid
+     */
     public static boolean isValidSquareCoords(int row, int col, boolean wantOccupied, boolean okayIfAttacked,
             boolean isWhite, Square[][] board) {
         return row <= 7 && row >= 0 && col <= 7 && col >= 0 && board[row][col].getOccupied() == wantOccupied
                 && (!wantOccupied || isWhite != board[row][col].getPiece().isWhite);
     }
 
-
+    /**
+     * Adds a MovePair -> Arraylist mapping into the Hashmap based on if the Movepair satisfies conditions like being within bounds
+     * being occupied, not being attacked, being of the right color,
+     * @param list the hashmap into which you will add a move into
+     * @param currentlyOn
+     * @param row
+     * @param col
+     * @param wantOccupied
+     * @param okayIfAttacked
+     * @param isWhite
+     * @param okayInCheck
+     * @param board to allow for simulated board.
+     */
     public static void addUnified(HashMap<MovePair, ArrayList<MovePair>> list, Square currentlyOn, int row, int col,
             boolean wantOccupied,
             boolean okayIfAttacked, boolean isWhite, boolean okayInCheck, Square[][] board) {
@@ -261,6 +324,17 @@ public class ChessBoard implements Iterable<Square> {
         }
     }
 
+    /**
+     * Just refers to the other addUnified but uses a parameter of chessBoard (if you dont need simulation)
+     * @param list
+     * @param currentlyOn
+     * @param row
+     * @param col
+     * @param wantOccupied
+     * @param okayIfAttacked
+     * @param isWhite
+     * @param okayInCheck
+     */
     public static void addUnified(HashMap<MovePair, ArrayList<MovePair>> list, Square currentlyOn, int row, int col,
             boolean wantOccupied,
                                   boolean okayIfAttacked, boolean isWhite, boolean okayInCheck) {
@@ -283,6 +357,13 @@ public class ChessBoard implements Iterable<Square> {
                                 , chessBoard);
     }
 
+    /**
+     * Checks if a square is attacked by any piece within the board.
+     * @param square The square you are checking
+     * @param whitePlayer the square being attacked from view of white player.
+     * @param board The board you are seeing if the pieces attack the square from, allows for simulation
+     * @return
+     */
     public static boolean isAttacked(Square square, boolean whitePlayer, Square[][] board) {
         for (Square[] row : board) {
             for (Square sq : row) {
@@ -304,29 +385,12 @@ public class ChessBoard implements Iterable<Square> {
         return isAttacked(getSquare(row, col), whitePlayer);
     }
 
-    public static boolean isAttackedOrWillBe(Square square, boolean whitePlayer) {
-        for (Square[] row : chessBoard) {
-            for (Square sq : row) {
-                if (!sq.equals(square)) {
-                    if (sq.getOccupied()) {
-                        Piece p = sq.getPiece();
-                        if (p.isWhite != whitePlayer) {
-                            if (p instanceof King) {
-                                if (Math.abs(sq.row - square.row) <= 1 && Math.abs(sq.col - square.col) <= 1)
-                                    return true;
-                            } else {
-                                if (p.getValidNextTurnCaptures().keySet().stream().map(m -> m.to).toList()
-                                        .contains(square)) {
-                                    return true;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        return false;
-    }
+    /**
+     * Finds the king square of the correct color on the boaed.
+     * @param whitePlayer
+     * @param board
+     * @return
+     */
     public static Square getKingSquare(boolean whitePlayer, Square[][] board) {
         Square kingSquare = null; // yeah so the chess board doesn't know where the king is so it has to search
         // for it every time
@@ -349,7 +413,12 @@ public class ChessBoard implements Iterable<Square> {
         return isCheck(whitePlayer, chessBoard);
     }
 
-    // TODO: new thing look
+    /**
+     * Checks if the king of a certain color on a board is in check.
+     * @param whitePlayer
+     * @param board the board input allows for simulation
+     * @return
+     */
     public static boolean isCheck(boolean whitePlayer, Square[][] board) {
         Square kingSquare = getKingSquare(whitePlayer, board);
         if (kingSquare == null) {
@@ -358,6 +427,12 @@ public class ChessBoard implements Iterable<Square> {
         return isAttacked(kingSquare, whitePlayer, board);
     }
 
+    /**
+     * Performs a computer move (routes to stockfish or random or obvious move)
+     * @param isWhite
+     * @param level
+     * @return if it is succesful
+     */
     public boolean computerMove(boolean isWhite, int level) {
         System.out.println(level + "ewewe");
 
@@ -375,6 +450,12 @@ public class ChessBoard implements Iterable<Square> {
         }
         return moved;
     }
+
+    /**
+     * Makes a random move from all currently available moves or captures. has automatic promotion. does movepair of the hashmap so can make castles
+     * @param isWhite which side the move is being made for
+     * @return if attempt succesful
+     */
 
     public static boolean makeRandomMove(boolean isWhite) {
         if (isWhite != whiteTurnToMove) {
@@ -412,6 +493,11 @@ public class ChessBoard implements Iterable<Square> {
         return moved;
     }
 
+    /**
+     * Gathers the arrays of boolean saying if each square is visible or not according to fog of war rules (if part of moves or captures)
+     * @param isWhite visible for white
+     * @return the array of booleans 8x8 chessboard for each square visible or not
+     */
     public static boolean[][] getVisibleSquares(boolean isWhite) {
         boolean[][] visible = new boolean[8][8];
 
@@ -435,6 +521,11 @@ public class ChessBoard implements Iterable<Square> {
         return visible;
     }
 
+    /**
+     * Performs an obvious move (capturing a piece) if able to, otherwise makes random move
+     * @param isWhite is the player making the move white
+     * @return if the attempt was succesful
+     */
     public static boolean makeObviousMove(boolean isWhite) {
         if (isWhite != whiteTurnToMove) {
             return false;
@@ -460,7 +551,6 @@ public class ChessBoard implements Iterable<Square> {
             return attemptMove(moves.get(move).toArray(new MovePair[moves.get(move).toArray().length]));
         }
     }
-
     public static boolean isCheckmate(boolean whitePlayer) {
         Square kingSquare = getKingSquare(whitePlayer, chessBoard);
         if (kingSquare == null) {
@@ -477,7 +567,6 @@ public class ChessBoard implements Iterable<Square> {
         }
         return false;
     }
-
     public static boolean checkThreeMoveRule() {
         Map<PositionSnapshot, Integer> counts = new HashMap<>();
         for (PositionSnapshot item : positionHistory) {
@@ -517,7 +606,13 @@ public class ChessBoard implements Iterable<Square> {
         } while (!whiteTurnToMove && !redoStack.isEmpty());
         return true;
     }
-
+    /**
+     * The purpose of this method is to try to attempt an Array of moves (assumed to be combined by referencing through hash key).
+     *     To do this it has to go through all moves in Array and check that the squares from and to are valid and also piece colors are not equivalent.
+     *     Then it attempts to make all the moves. Additionally there is checks implemented for en passant, stalemate, gameOver. It updates the gui after making the move
+     *     @return boolean true or false if making the array of moves was successful.
+     *      @param moves is the Array of MovePair input.
+     * */
     public static boolean attemptMove(MovePair ... moves) {
         if (gameEnded || moves.length == 0) {
             return false;
@@ -691,6 +786,10 @@ public class ChessBoard implements Iterable<Square> {
         return true;
 
     }
+
+    /**
+     * Prints the board going line by line
+     */
     public static void printBoard() {
         for (Square[] row : chessBoard) {
             for (Square s : row) {
@@ -706,6 +805,12 @@ public class ChessBoard implements Iterable<Square> {
             System.out.println();
         }
     }
+
+    /**
+     * Promtoes a pawn on a square on to a Piece to.
+     * @param on the square where the promotion happens
+     * @param to the piece the pawn gets promoted to
+     */
     public static void promotePawn(Square on, Piece to) {
         if (on.getPiece().isWhite) {
             whitePieces.remove(on.getPiece());
@@ -724,6 +829,9 @@ public class ChessBoard implements Iterable<Square> {
         on.getPiece().currentlyOn = on;
     }
 
+    /**
+     * sets up the whole board. clears stacks, removes position history, game mode decision / shuffling for 960. sets the pieces in the correct spot.
+     */
     public void populateBoard() {
         undoStack.clear();
         redoStack.clear();
@@ -794,6 +902,10 @@ public class ChessBoard implements Iterable<Square> {
         return level;
     }
 
+    /**
+     * This move is to interact with chess engines made by others. It generates a FEN (notation) setup of the board.
+     * @return the FEN of the board
+     */
     public String getFEN() {
 
         StringBuilder fen = new StringBuilder();
@@ -856,6 +968,13 @@ public class ChessBoard implements Iterable<Square> {
                 : symbol;
     }
 
+    /**
+     * Sees what move stockfish would make with the current fen position, parses its response, and attempts the move. Checks for promotion, castling added.
+     * Castling uses getMove()
+     * @param isWhite if stockfish is playing for white
+     * @param engineLevel the level the chess engine is set to
+     * @return
+     */
     public boolean stockfishMove(boolean isWhite, int engineLevel) {
         if (isWhite != whiteTurnToMove) {
             return false;

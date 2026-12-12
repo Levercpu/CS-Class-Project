@@ -1,3 +1,6 @@
+/**
+ * Acts as a chessboard square, storing information like piece on it (and its information), its row and column, and if its currently occupied.
+ */
 public class Square {
     private Piece currentPiece;
     private boolean occupied;
