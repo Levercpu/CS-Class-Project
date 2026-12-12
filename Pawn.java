@@ -21,105 +21,72 @@ public class Pawn extends Piece {
     @Override
     public HashMap<MovePair,ArrayList<MovePair>> getValidMoves() {
         HashMap<MovePair,ArrayList<MovePair>> validPawnMoves = new HashMap<>();
-        ChessBoard.addIfValid(validPawnMoves,currentlyOn,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col, false, true, isWhite);
+        ChessBoard.addUnified(validPawnMoves,currentlyOn,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col, false, true, isWhite,false);
         if (!hasMoved && !ChessBoard.getSquareOccupied(currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col))
-            ChessBoard.addIfValid(validPawnMoves,currentlyOn,currentlyOn.row + (isWhite ? -2 : 2), currentlyOn.col, false, true, isWhite);
+            ChessBoard.addUnified(validPawnMoves,currentlyOn,currentlyOn.row + (isWhite ? -2 : 2), currentlyOn.col, false, true, isWhite,false);
         return validPawnMoves;
 
     }
     @Override
     public HashMap<MovePair,ArrayList<MovePair>> getValidCaptures() {
         HashMap<MovePair,ArrayList<MovePair>> validPawnMoves = new HashMap<>();
-        ChessBoard.addIfValid(validPawnMoves,currentlyOn,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col+1, true, true, isWhite);
+        ChessBoard.addUnified(validPawnMoves,currentlyOn,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col+1, true, true, isWhite,false);
         if (currentlyOn.row == (isWhite ? 3 : 4)) {
             if (currentlyOn.col==0) {
-                if (ChessBoard.getSquareOccupied(currentlyOn.row, currentlyOn.col+1) && ChessBoard.getSquare(currentlyOn.row, currentlyOn.col+1).getPiece() instanceof Pawn
-                && ChessBoard.getSquare(currentlyOn.row, currentlyOn.col+1).getPiece().justMadeFirstMove) {
-                    MovePair m1 = new MovePair(currentlyOn, ChessBoard.getSquare(currentlyOn.row, currentlyOn.col+1));
-                    MovePair m2 = new MovePair(ChessBoard.getSquare(currentlyOn.row, currentlyOn.col+1), ChessBoard.getSquare(currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col+1));
-                    MovePair mRepresentative = new MovePair(currentlyOn, ChessBoard.getSquare(currentlyOn.row+ (isWhite ? -1 : 1), currentlyOn.col+1));
-                    validPawnMoves.put(mRepresentative, new ArrayList<>(Arrays.asList(m1,m2)));
-                }
+                simplePawnCapture(validPawnMoves,1);
             } else if (currentlyOn.col>0 && currentlyOn.col < 7) {
-                if (ChessBoard.getSquareOccupied(currentlyOn.row, currentlyOn.col+1) && ChessBoard.getSquare(currentlyOn.row, currentlyOn.col+1).getPiece() instanceof Pawn
-                        && ChessBoard.getSquare(currentlyOn.row, currentlyOn.col+1).getPiece().justMadeFirstMove) {
-                    MovePair m1 = new MovePair(currentlyOn, ChessBoard.getSquare(currentlyOn.row, currentlyOn.col+1));
-                    MovePair m2 = new MovePair(ChessBoard.getSquare(currentlyOn.row, currentlyOn.col+1), ChessBoard.getSquare(currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col+1));
-                    MovePair mRepresentative = new MovePair(currentlyOn, ChessBoard.getSquare(currentlyOn.row+ (isWhite ? -1 : 1), currentlyOn.col+1));
-                    validPawnMoves.put(mRepresentative, new ArrayList<>(Arrays.asList(m1,m2)));
-                }
-                if (ChessBoard.getSquareOccupied(currentlyOn.row, currentlyOn.col-1) && ChessBoard.getSquare(currentlyOn.row, currentlyOn.col-1).getPiece() instanceof Pawn
-                        && ChessBoard.getSquare(currentlyOn.row, currentlyOn.col-1).getPiece().justMadeFirstMove) {
-                    MovePair m1 = new MovePair(currentlyOn, ChessBoard.getSquare(currentlyOn.row, currentlyOn.col-1));
-                    MovePair m2 = new MovePair(ChessBoard.getSquare(currentlyOn.row, currentlyOn.col-1), ChessBoard.getSquare(currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col-1));
-                    MovePair mRepresentative = new MovePair(currentlyOn, ChessBoard.getSquare(currentlyOn.row+ (isWhite ? -1 : 1), currentlyOn.col-1));
-                    validPawnMoves.put(mRepresentative, new ArrayList<>(Arrays.asList(m1,m2)));
-                }
+                simplePawnCapture(validPawnMoves,1);
+                simplePawnCapture(validPawnMoves,-1);
             } else {
-                if (ChessBoard.getSquareOccupied(currentlyOn.row, currentlyOn.col-1) && ChessBoard.getSquare(currentlyOn.row, currentlyOn.col-1).getPiece() instanceof Pawn
-                        && ChessBoard.getSquare(currentlyOn.row, currentlyOn.col-1).getPiece().justMadeFirstMove) {
-                    MovePair m1 = new MovePair(currentlyOn, ChessBoard.getSquare(currentlyOn.row, currentlyOn.col-1));
-                    MovePair m2 = new MovePair(ChessBoard.getSquare(currentlyOn.row, currentlyOn.col-1), ChessBoard.getSquare(currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col-1));
-                    MovePair mRepresentative = new MovePair(currentlyOn, ChessBoard.getSquare(currentlyOn.row+ (isWhite ? -1 : 1), currentlyOn.col-1));
-                    validPawnMoves.put(mRepresentative, new ArrayList<>(Arrays.asList(m1,m2)));
-                }
+                simplePawnCapture(validPawnMoves,-1);
             }
         }
-        ChessBoard.addIfValid(validPawnMoves,currentlyOn,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col-1, true, true, isWhite);
+        ChessBoard.addUnified(validPawnMoves,currentlyOn,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col-1, true, true, isWhite,false);
         return validPawnMoves;
     }
+
+
+
     @Override
     public HashMap<MovePair,ArrayList<MovePair>> getValidNextTurnCaptures() {
         HashMap<MovePair,ArrayList<MovePair>> validPawnMoves = new HashMap<>();
-        ChessBoard.addIfValid(validPawnMoves,currentlyOn,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col+1, true, true, isWhite);
-        ChessBoard.addIfValid(validPawnMoves,currentlyOn,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col-1, true, true, isWhite);
-        ChessBoard.addIfValid(validPawnMoves,currentlyOn,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col+1, true, true, !isWhite);
-        ChessBoard.addIfValid(validPawnMoves,currentlyOn,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col-1, true, true, !isWhite);
-        ChessBoard.addIfValid(validPawnMoves,currentlyOn,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col+1, false, true, isWhite);
-        ChessBoard.addIfValid(validPawnMoves,currentlyOn,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col-1, false, true, isWhite);
+        ChessBoard.addUnified(validPawnMoves,currentlyOn,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col+1, true, true, isWhite,false);
+        ChessBoard.addUnified(validPawnMoves,currentlyOn,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col-1, true, true, isWhite,false);
+        ChessBoard.addUnified(validPawnMoves,currentlyOn,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col+1, true, true, !isWhite,false);
+        ChessBoard.addUnified(validPawnMoves,currentlyOn,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col-1, true, true, !isWhite,false);
+        ChessBoard.addUnified(validPawnMoves,currentlyOn,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col+1, false, true, isWhite,false);
+        ChessBoard.addUnified(validPawnMoves,currentlyOn,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col-1, false, true, isWhite,false);
         return validPawnMoves;
     }
 
     @Override
     public HashMap<MovePair, ArrayList<MovePair>> getAttacksPinned(Square[][] board) {
         HashMap<MovePair,ArrayList<MovePair>> validPawnMoves = new HashMap<>();
-        ChessBoard.addRegardless(validPawnMoves,board[currentlyOn.row][currentlyOn.col],currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col+1, true, true, isWhite, board);
+        ChessBoard.addUnified(validPawnMoves,board[currentlyOn.row][currentlyOn.col],currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col+1, true, true, isWhite, true, board);
         if (currentlyOn.row == (isWhite ? 3 : 4)) {
             if (currentlyOn.col==0) {
-                if (board[currentlyOn.row][currentlyOn.col+1].getOccupied() && board[currentlyOn.row][currentlyOn.col+1].getPiece() instanceof Pawn
-                        && board[currentlyOn.row][currentlyOn.col+1].getPiece().justMadeFirstMove) {
-                    MovePair m1 = new MovePair(board[currentlyOn.row][currentlyOn.col], board[currentlyOn.row][currentlyOn.col+1]);
-                    MovePair m2 = new MovePair(board[currentlyOn.row][currentlyOn.col+1], board[currentlyOn.row + (isWhite ? -1 : 1)][currentlyOn.col+1]);
-                    MovePair mRepresentative = new MovePair(board[currentlyOn.row][currentlyOn.col], board[currentlyOn.row+ (isWhite ? -1 : 1)][currentlyOn.col+1]);
-                    validPawnMoves.put(mRepresentative, new ArrayList<>(Arrays.asList(m1,m2)));
-                }
+                simplePawnCapture(board, validPawnMoves,1);
             } else if (currentlyOn.col>0 && currentlyOn.col < 7) {
-                if (board[currentlyOn.row][currentlyOn.col+1].getOccupied() && board[currentlyOn.row][currentlyOn.col+1].getPiece() instanceof Pawn
-                        && board[currentlyOn.row][currentlyOn.col+1].getPiece().justMadeFirstMove) {
-                    MovePair m1 = new MovePair(board[currentlyOn.row][currentlyOn.col], board[currentlyOn.row][currentlyOn.col+1]);
-                    MovePair m2 = new MovePair(board[currentlyOn.row][currentlyOn.col+1], board[currentlyOn.row + (isWhite ? -1 : 1)][currentlyOn.col+1]);
-                    MovePair mRepresentative = new MovePair(board[currentlyOn.row][currentlyOn.col], board[currentlyOn.row+ (isWhite ? -1 : 1)][currentlyOn.col+1]);
-                    validPawnMoves.put(mRepresentative, new ArrayList<>(Arrays.asList(m1,m2)));
-                }
-                if (board[currentlyOn.row][currentlyOn.col-1].getOccupied() && board[currentlyOn.row][currentlyOn.col-1].getPiece() instanceof Pawn
-                        && board[currentlyOn.row][currentlyOn.col-1].getPiece().justMadeFirstMove) {
-                    MovePair m1 = new MovePair(board[currentlyOn.row][currentlyOn.col], board[currentlyOn.row][currentlyOn.col-1]);
-                    MovePair m2 = new MovePair(board[currentlyOn.row][currentlyOn.col-1], board[currentlyOn.row + (isWhite ? -1 : 1)][currentlyOn.col-1]);
-                    MovePair mRepresentative = new MovePair(board[currentlyOn.row][currentlyOn.col], board[currentlyOn.row+ (isWhite ? -1 : 1)][currentlyOn.col-1]);
-                    validPawnMoves.put(mRepresentative, new ArrayList<>(Arrays.asList(m1,m2)));
-                }
+                simplePawnCapture(board, validPawnMoves,1);
+                simplePawnCapture(board, validPawnMoves,-1);
             } else {
-                if (board[currentlyOn.row][currentlyOn.col-1].getOccupied() && board[currentlyOn.row][currentlyOn.col-1].getPiece() instanceof Pawn
-                        && board[currentlyOn.row][currentlyOn.col-1].getPiece().justMadeFirstMove) {
-                    MovePair m1 = new MovePair(board[currentlyOn.row][currentlyOn.col], board[currentlyOn.row][currentlyOn.col-1]);
-                    MovePair m2 = new MovePair(board[currentlyOn.row][currentlyOn.col-1], board[currentlyOn.row + (isWhite ? -1 : 1)][currentlyOn.col-1]);
-                    MovePair mRepresentative = new MovePair(board[currentlyOn.row][currentlyOn.col], board[currentlyOn.row+ (isWhite ? -1 : 1)][currentlyOn.col-1]);
-                    validPawnMoves.put(mRepresentative, new ArrayList<>(Arrays.asList(m1,m2)));
-                }
+                simplePawnCapture(board, validPawnMoves,1);
             }
         }
-        ChessBoard.addRegardless(validPawnMoves,board[currentlyOn.row][currentlyOn.col],currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col-1, true, true, isWhite, board);
+        ChessBoard.addUnified(validPawnMoves,board[currentlyOn.row][currentlyOn.col],currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col-1, true, true, isWhite, true, board);
         return validPawnMoves;
+    }
+    private void simplePawnCapture(Square[][] board,HashMap<MovePair, ArrayList<MovePair>> validPawnMoves, int colDel) {
+        if (board[currentlyOn.row][currentlyOn.col+colDel].getOccupied() && board[currentlyOn.row][currentlyOn.col+colDel].getPiece() instanceof Pawn
+                && board[currentlyOn.row][currentlyOn.col+colDel].getPiece().justMadeFirstMove) {
+            MovePair m1 = new MovePair(currentlyOn, board[currentlyOn.row][currentlyOn.col+colDel]);
+            MovePair m2 = new MovePair(board[currentlyOn.row][currentlyOn.col+colDel], board[currentlyOn.row][currentlyOn.col+colDel]);
+            MovePair mRepresentative = new MovePair(currentlyOn, board[currentlyOn.row][currentlyOn.col+colDel]);
+            validPawnMoves.put(mRepresentative, new ArrayList<>(Arrays.asList(m1,m2)));
+        }
+    }
+    private void simplePawnCapture(HashMap<MovePair, ArrayList<MovePair>> validPawnMoves, int colDel) {
+        simplePawnCapture(ChessBoard.getBoard,validPawnMoves,colDel);
     }
 
 }
