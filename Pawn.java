@@ -63,16 +63,6 @@ public class Pawn extends Piece {
     public HashMap<MovePair, ArrayList<MovePair>> getAttacksPinned(Square[][] board) {
         HashMap<MovePair,ArrayList<MovePair>> validPawnMoves = new HashMap<>();
         ChessBoard.addUnified(validPawnMoves,board[currentlyOn.row][currentlyOn.col],currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col+1, true, true, isWhite, true, board);
-        if (currentlyOn.row == (isWhite ? 3 : 4)) {
-            if (currentlyOn.col==0) {
-                enPassant(board, validPawnMoves,1);
-            } else if (currentlyOn.col>0 && currentlyOn.col < 7) {
-                enPassant(board, validPawnMoves,1);
-                enPassant(board, validPawnMoves,-1);
-            } else {
-                enPassant(board, validPawnMoves,1);
-            }
-        }
         ChessBoard.addUnified(validPawnMoves,board[currentlyOn.row][currentlyOn.col],currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col-1, true, true, isWhite, true, board);
         return validPawnMoves;
     }

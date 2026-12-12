@@ -24,7 +24,6 @@ abstract public class Piece implements PieceMovement {
     public Piece(Square startingSquare, boolean isWhite) {
         currentlyOn = startingSquare;
         this.isWhite = isWhite;
-        startingSquare.setPiece(this);
         hasMoved = false;
         justMadeFirstMove = false;
     }

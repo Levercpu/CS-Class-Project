@@ -40,9 +40,9 @@ public class King extends Piece {
             }
             if (canCastle) {
                 ArrayList<MovePair> moves = new ArrayList<>();
-                moves.add(new MovePair(currentlyOn,ChessBoard.getSquare(row,2)));
-                moves.add(new MovePair(rookSquare.getPiece().currentlyOn, ChessBoard.getSquare(row,3)));
-                input.put(new MovePair(currentlyOn,ChessBoard.getSquare(row,2)),moves);
+                moves.add(new MovePair(currentlyOn,ChessBoard.getSquare(row,rookSquare.col == 7 ? 6 : 2)));
+                moves.add(new MovePair(rookSquare.getPiece().currentlyOn, ChessBoard.getSquare(row,rookSquare.col == 7 ? 5 : 3)));
+                input.put(new MovePair(currentlyOn,ChessBoard.getSquare(row,rookSquare.col == 7 ? 6 : 2)),moves);
             }
         }
     }

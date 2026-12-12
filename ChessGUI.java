@@ -107,22 +107,26 @@ public class ChessGUI extends JFrame {
                             ChessBoard.promotePawn(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol),
                                     new Queen(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol),
                                             promotingWhite));
+                            correct = true;
                             
                         } else if (finalRow == (promotingWhite ? 1 : 6) && finalCol == promotingCol) {
                             ChessBoard.promotePawn(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol),
                                     new Knight(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol),
                                             promotingWhite));
+                            correct = true;
                             
                         } else if (finalRow == (promotingWhite ? 2 : 5) && finalCol == promotingCol) {
                             ChessBoard.promotePawn(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol),
                                     new Rook(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol),
                                             promotingWhite));
+                            correct = true;
                             
                         } else if (finalRow == (promotingWhite ? 3 : 4) && finalCol == promotingCol) {
                             ChessBoard.promotePawn(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol),
                                     new Bishop(ChessBoard.getSquare((promotingWhite ? 0 : 7), promotingCol),
                                             promotingWhite));
-                            }
+                            correct = true;
+                        }
                         if (correct) {
                             setPiecesIconsToReality(board);
                             promoting = false;
