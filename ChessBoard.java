@@ -526,10 +526,10 @@ public class ChessBoard {
         try {
             String bestMove = ChessGame.engine.getBestMove(fen, engineLevel);
             System.out.println(getSquare(bestMove.charAt(0) - 'a', (bestMove.charAt(1) - 'a' + '0')).getPiece());
+            updateMoveSet(isWhite);
             attemptMove(ChessBoard.getMoves(new MovePair(
                     getSquare((8 - (bestMove.charAt(1) - '0')), (bestMove.charAt(0) - 'a')),
                     getSquare(8 - (bestMove.charAt(3) - '0'), (bestMove.charAt(2) - 'a')))).toArray(MovePair[]::new));
-            updateMoveSet(isWhite);
             if (bestMove.length() > 4) {
                 Piece piece;
                 String type = switch (bestMove.charAt(4)) {

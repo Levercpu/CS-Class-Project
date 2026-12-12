@@ -33,12 +33,12 @@ public class Pawn extends Piece {
         ChessBoard.addUnified(validPawnMoves,currentlyOn,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col+1, true, true, isWhite,false);
         if (currentlyOn.row == (isWhite ? 3 : 4)) {
             if (currentlyOn.col==0) {
-                simplePawnCapture(validPawnMoves,1);
+                enPassant(validPawnMoves,1);
             } else if (currentlyOn.col>0 && currentlyOn.col < 7) {
-                simplePawnCapture(validPawnMoves,1);
-                simplePawnCapture(validPawnMoves,-1);
+                enPassant(validPawnMoves,1);
+                enPassant(validPawnMoves,-1);
             } else {
-                simplePawnCapture(validPawnMoves,-1);
+                enPassant(validPawnMoves,-1);
             }
         }
         ChessBoard.addUnified(validPawnMoves,currentlyOn,currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col-1, true, true, isWhite,false);
@@ -65,18 +65,18 @@ public class Pawn extends Piece {
         ChessBoard.addUnified(validPawnMoves,board[currentlyOn.row][currentlyOn.col],currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col+1, true, true, isWhite, true, board);
         if (currentlyOn.row == (isWhite ? 3 : 4)) {
             if (currentlyOn.col==0) {
-                simplePawnCapture(board, validPawnMoves,1);
+                enPassant(board, validPawnMoves,1);
             } else if (currentlyOn.col>0 && currentlyOn.col < 7) {
-                simplePawnCapture(board, validPawnMoves,1);
-                simplePawnCapture(board, validPawnMoves,-1);
+                enPassant(board, validPawnMoves,1);
+                enPassant(board, validPawnMoves,-1);
             } else {
-                simplePawnCapture(board, validPawnMoves,1);
+                enPassant(board, validPawnMoves,1);
             }
         }
         ChessBoard.addUnified(validPawnMoves,board[currentlyOn.row][currentlyOn.col],currentlyOn.row + (isWhite ? -1 : 1), currentlyOn.col-1, true, true, isWhite, true, board);
         return validPawnMoves;
     }
-    private void simplePawnCapture(Square[][] board,HashMap<MovePair, ArrayList<MovePair>> validPawnMoves, int colDel) {
+    private void enPassant(Square[][] board,HashMap<MovePair, ArrayList<MovePair>> validPawnMoves, int colDel) {
         if (board[currentlyOn.row][currentlyOn.col+colDel].getOccupied() && board[currentlyOn.row][currentlyOn.col+colDel].getPiece() instanceof Pawn
                 && board[currentlyOn.row][currentlyOn.col+colDel].getPiece().justMadeFirstMove) {
             MovePair m1 = new MovePair(currentlyOn, board[currentlyOn.row][currentlyOn.col+colDel]);
@@ -85,8 +85,8 @@ public class Pawn extends Piece {
             validPawnMoves.put(mRepresentative, new ArrayList<>(Arrays.asList(m1,m2)));
         }
     }
-    private void simplePawnCapture(HashMap<MovePair, ArrayList<MovePair>> validPawnMoves, int colDel) {
-        simplePawnCapture(ChessBoard.getBoard,validPawnMoves,colDel);
+    private void enPassant(HashMap<MovePair, ArrayList<MovePair>> validPawnMoves, int colDel) {
+        enPassant(ChessBoard.getBoard,validPawnMoves,colDel);
     }
 
 }
