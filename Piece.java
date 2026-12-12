@@ -1,7 +1,14 @@
 import java.util.ArrayList;
 import java.util.HashMap;
 
-abstract public class Piece {
+interface PieceMovement {
+    HashMap<MovePair, ArrayList<MovePair>> getValidMoves();
+    HashMap<MovePair, ArrayList<MovePair>> getValidCaptures();
+    HashMap<MovePair, ArrayList<MovePair>> getValidNextTurnCaptures();
+    HashMap<MovePair, ArrayList<MovePair>> getAttacksPinned(Square[][] board);
+}
+
+abstract public class Piece implements PieceMovement {
     Square currentlyOn;
     boolean isWhite;
     boolean hasMoved;
@@ -9,17 +16,10 @@ abstract public class Piece {
     public Square[] validMoves;
     public String type;
 
-    public abstract HashMap<MovePair,ArrayList<MovePair>> getValidMoves();
-
-    public abstract HashMap<MovePair,ArrayList<MovePair>> getValidCaptures();
-
-    public abstract HashMap<MovePair,ArrayList<MovePair>> getValidNextTurnCaptures();
     // return new ArrayList<Square>(); // TODO: just use the movement methods but
     // only the exact squares that would
     // // break the loop~
     // }
-
-    public abstract HashMap<MovePair,ArrayList<MovePair>> getAttacksPinned(Square[][] board);
 
     public Piece(Square startingSquare, boolean isWhite) {
         currentlyOn = startingSquare;
