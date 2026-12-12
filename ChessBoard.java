@@ -242,16 +242,16 @@ public class ChessBoard implements Iterable<Square> {
     }
 
     public static boolean isValidSquareCoords(int row, int col, boolean wantOccupied, boolean okayIfAttacked,
-            boolean isWhite) {
-        return row <= 7 && row >= 0 && col <= 7 && col >= 0 && getSquareOccupied(row, col) == wantOccupied
-                && (!wantOccupied || isWhite != getSquare(row, col).getPiece().isWhite);
+            boolean isWhite, Square[][] board) {
+        return row <= 7 && row >= 0 && col <= 7 && col >= 0 && board[row][col].getOccupied() == wantOccupied
+                && (!wantOccupied || isWhite != board[row][col].getPiece().isWhite);
     }
 
 
     public static void addUnified(HashMap<MovePair, ArrayList<MovePair>> list, Square currentlyOn, int row, int col,
             boolean wantOccupied,
             boolean okayIfAttacked, boolean isWhite, boolean okayInCheck, Square[][] board) {
-        if (isValidSquareCoords(row, col, wantOccupied, okayIfAttacked, isWhite)
+        if (isValidSquareCoords(row, col, wantOccupied, okayIfAttacked, isWhite, board)
                 && (okayInCheck || currentlyOn.getPiece().moveViable(board[row][col]))) {
             ArrayList<MovePair> arrayList = new ArrayList<>();
             arrayList.add(new MovePair(currentlyOn, board[row][col]));
@@ -329,7 +329,7 @@ public class ChessBoard implements Iterable<Square> {
         Square kingSquare = null; // yeah so the chess board doesn't know where the king is so it has to search
         // for it every time
 
-        for (Square[] row : chessBoard) {
+        for (Square[] row : board) {
             for (Square sq : row) {
                 if (sq.getOccupied()) {
                     if (sq.getPiece() instanceof King
