@@ -43,6 +43,20 @@ public class ChessBoard {
     private static HashMap<MovePair, ArrayList<MovePair>> possibleMoves = new HashMap<>();
     private static int counter = 0;
     public static ArrayList<PositionSnapshot> positionHistory = new ArrayList<>();
+    private static ArrayList<Piece> whitePieces = new ArrayList<Piece>();
+    private static ArrayList<Piece> blackPieces = new ArrayList<Piece>();
+    public static void addToWhitePieces(Piece p) {
+        whitePieces.add(p);
+    }
+    public static void addToBlockPieces(Piece p) {
+        blackPieces.add(p);
+    }
+    public static void removeFromWhitePieces(Piece p) {
+        whitePieces.remove(p);
+    }
+    public static void removeFromBlackPieces(Piece p) {
+        blackPieces.remove(p);
+    }
     static {
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
@@ -345,12 +359,20 @@ public class ChessBoard {
             ChessGame.getGUI().getButton(piece.currentlyOn.row, piece.currentlyOn.col).setIcon(null);
             if (to.getOccupied()) {
                 ChessGUI.playSound("src/sfx/capture.wav");
+                if (to.getPiece().isWhite) {
+                    whitePieces.remove(to.getPiece());
+                }
+                else {
+                    blackPieces.remove(to.getPiece());
+                }
                 if (to.getPiece().type.equals("K")) {
                     gameOver = true;
                 }
             }
-
             piece.moveTo(to);
+
+
+
             ImageIcon icon = new ImageIcon("src/images/pieces/missingno.png");
             String color = piece.isWhite ? "white" : "black";
             String type = switch (piece.getType()) {
@@ -365,6 +387,24 @@ public class ChessBoard {
             icon = new ImageIcon("src/images/pieces/" + color + type + ".png");
             ChessGame.getGUI().getButton(piece.currentlyOn.row, piece.currentlyOn.col)
                     .setIcon(new ImageIcon(icon.getImage().getScaledInstance(120, 120, Image.SCALE_SMOOTH)));
+            boolean isCornered = true; // TODO: not actually todo but this is new
+            for (Piece p : piece.isWhite ? blackPieces : whitePieces) {
+                Collection<ArrayList<MovePair>> a = new ArrayList<>(p.getValidMoves().values());
+                a.addAll(p.getValidCaptures().values());
+                for (ArrayList<MovePair> cPrevention : a) { // cPrevention for checkmate prevention
+                    if (p.moveViableHash(cPrevention)) {
+                        isCornered = false;
+                    }
+                }
+            }
+            if (isCornered) {
+                if (isCheck(!piece.isWhite)) {
+                    ChessGame.getGUI().gameEnd(true, whiteTurnToMove);
+                }
+                else {
+                    ChessGame.getGUI().gameEnd(false, true);
+                }
+            }
 
         }
         whiteTurnToMove = !whiteTurnToMove;
@@ -397,8 +437,20 @@ public class ChessBoard {
         }
     }
     public static void promotePawn(Square on, Piece to) {
+        if (on.getPiece().isWhite) {
+            whitePieces.remove(on.getPiece());
+        }
+        else {
+            blackPieces.remove(on.getPiece());
+        }
         on.getPiece().currentlyOn=null;
         on.setPiece(to);
+        if (to.isWhite) {
+            whitePieces.add(to);
+        }
+        else {
+            blackPieces.add(to);
+        }
         on.getPiece().currentlyOn=on;
     }
 
@@ -448,6 +500,17 @@ public class ChessBoard {
         chessBoard[7][numbers.get(5)].setPiece(new Bishop(getSquare(7, numbers.get(5)), true));
         chessBoard[7][numbers.get(6)].setPiece(new Knight(getSquare(7, numbers.get(6)), true));
         chessBoard[7][numbers.get(7)].setPiece(new Rook(getSquare(7, numbers.get(7)), true));
+        for (int y = 0; y < 2; y++) {
+            for (int x = 0; x < 8; x++) {
+                blackPieces.add(chessBoard[y][x].getPiece());
+            }
+        }
+        for (int y = 7; y > 5; y--) {
+            for (int x = 0; x < 8; x++) {
+                whitePieces.add(chessBoard[y][x].getPiece());
+            }
+        }
+
     }
 
     public int getLevel() {
