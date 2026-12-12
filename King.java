@@ -52,10 +52,13 @@ public class King extends Piece {
         return kingMoves;
     }
 
-    /** LEEEVVVV HELPPPPPPPPPPP
-     * @param input
-     * @param rookSquare
-     * @param row
+    /** Checks if a king is able to castle and if so puts it on the input hashmap.
+     * This is done by checking if the rook is actually present, is a rook, is of same color, and hasnt moved.
+     * Then it goes through the squares between them and checks if they are not occupied and if they are not under attack by a black piece,
+     * since that would mean that you are unable to castle.
+     * @param input the input hashmap
+     * @param rookSquare the square the rook is located on (which you are checking if the king can castle with)
+     * @param row the row which the king is currently on.
      */
     public void castlingHelp(HashMap<MovePair,ArrayList<MovePair>> input, Square rookSquare, int row) {
         if (rookSquare == null || !rookSquare.getOccupied()) return;
